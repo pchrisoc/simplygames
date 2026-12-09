@@ -43,7 +43,7 @@
   {
     "id": "krillion",
     "title": "Krillion",
-    "description": "Give rare answers to seven daily trivia prompts to dive deeper.",
+    "description": "Find rare answers in the daily dive trivia game.",
     "tags": [
       "Daily",
       "Trivia"
@@ -52,7 +52,10 @@
     "mode": "link",
     "url": "https://krillion.io/",
     "launchMode": "external",
-    "addedAt": "2026-12-09"
+    "addedAt": "2026-12-09",
+    "iconCandidates": [
+      "https://krillion.io/tiers/krillion.png"
+    ]
   },
   {
     "id": "krillocity",
