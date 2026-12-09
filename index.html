@@ -241,7 +241,8 @@ function openGame(g,userInitiated=false){remember(g);draw();preparePlayer(g);con
 if(g.mode==='link'||g.mode==='embed'){
  const url=safeUrl(g.url);if(!url){box.append(el('p',null,'Game URL is unavailable.'));return}
  // Embed first except for catalog titles with confirmed playback failures.
- if(g.launchMode==='external'||['travle','farflung','krillion'].includes(g.id)){openExternalGame(g,userInitiated);return}
+ const iosWebKit=/iPhone|iPad|iPod/i.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+ if(g.launchMode==='external'||['travle','farflung','krillion'].includes(g.id)||(iosWebKit&&(g.iosLaunchMode==='external'||g.id==='jinxed'))){openExternalGame(g,userInitiated);return}
  const frame=el('iframe');frame.title=g.title;frame.src=url;frame.referrerPolicy='strict-origin-when-cross-origin';frame.sandbox='allow-scripts allow-same-origin allow-forms allow-pointer-lock';frame.allow='fullscreen; clipboard-write';frame.allowFullscreen=true;activeFrame=frame;$('player').classList.add('embedded');box.append(frame);
  const link=button('Open official site in new tab','quiet',()=>{hidePlayerMenu();openExternalGame(g,true)});link.id='playerExternal';$('playerMenu').prepend(link);
  const fallback=el('a','embed-fallback','Open in browser');fallback.href=url;fallback.target='_blank';fallback.rel='noopener noreferrer';fallback.setAttribute('aria-label','Open '+g.title+' in a new tab if embedded play fails');fallback.addEventListener('click',()=>{if(activeFrame===frame){hidePlayerMenu();$('playerToolbar').classList.remove('minimized');openExternalGame(g,false)}});box.append(fallback);
@@ -379,5 +380,5 @@ setInterval(refreshCompletion,1000);setInterval(()=>refreshRanks(),15000);setInt
 document.addEventListener('visibilitychange',()=>{if(!document.hidden){refreshCompletion();refreshRanks();refreshChat();refreshFriends()}});
 resetCommunity();
 
-try{const res=await fetch('./games.json?v=embed-fallback-20261209',{cache:'no-store'});if(!res.ok)throw Error('Catalog unavailable');games=(await res.json()).sort((a,b)=>a.title.localeCompare(b.title,undefined,{sensitivity:'base',numeric:true}));draw();resetCommunity();const launch=new URL(location.href).searchParams.get('game');const selected=games.find(g=>g.id===launch);if(selected)openGame(selected)}catch(e){$('games').append(el('p','empty','Could not load the arcade. Refresh to try again.'))}
+try{const res=await fetch('./games.json?v=mobile-embed-20261209',{cache:'no-store'});if(!res.ok)throw Error('Catalog unavailable');games=(await res.json()).sort((a,b)=>a.title.localeCompare(b.title,undefined,{sensitivity:'base',numeric:true}));draw();resetCommunity();const launch=new URL(location.href).searchParams.get('game');const selected=games.find(g=>g.id===launch);if(selected)openGame(selected)}catch(e){$('games').append(el('p','empty','Could not load the arcade. Refresh to try again.'))}
 </script></body></html>
