@@ -40,7 +40,7 @@
       "https://farflung.game/share.png",
       "https://farflung.game/favicon.ico"
     ],
-    "launchMode": "embed",
+    "launchMode": "external",
     "resetZone": "America/Los_Angeles",
     "scorePolicy": "daily",
     "scoreMode": "daily-challenge",
@@ -49,7 +49,8 @@
     "rankedMode": "Daily Expedition",
     "scoreHelp": "Enter the total distance shown at camp, in kilometres. Use today's expedition, not practice.",
     "otherModes": "Practice and Learn Countries",
-    "integrationStatus": "embed-first-pending-browser-verification"
+    "integrationStatus": "external-user-reported-embed-failure",
+    "embedNote": "User reports embedded playback does not work."
   },
   {
     "id": "globle",
@@ -113,7 +114,7 @@
     "color": "#305c83",
     "mode": "link",
     "url": "https://krillion.io/",
-    "launchMode": "embed",
+    "launchMode": "external",
     "addedAt": "2026-12-09",
     "iconCandidates": [
       "https://krillion.io/tiers/krillion.png"
@@ -125,7 +126,8 @@
     "rankedMode": "Daily dive",
     "scoreHelp": "Enter the final numeric score shown on today's daily dive result, not an archive or unlimited result.",
     "otherModes": "Unlimited, Puffer Party, archives and packs",
-    "integrationStatus": "embed-first-pending-browser-verification"
+    "integrationStatus": "external-user-reported-embed-failure",
+    "embedNote": "User reports embedded playback does not work."
   },
   {
     "id": "krillocity",
@@ -236,16 +238,17 @@
     ],
     "url": "https://travle.earth/",
     "mode": "link",
-    "launchMode": "embed",
+    "launchMode": "external",
     "scorePolicy": "daily",
     "addedAt": "2026-12-09",
-    "integrationStatus": "embed-first-pending-browser-verification",
+    "integrationStatus": "external-user-reported-embed-failure",
     "color": "#456b80",
     "resetZone": "UTC",
     "scoreDirection": "lower",
     "scoreMin": 0,
     "scoreLabel": "Extra guesses",
     "rankedMode": "Daily Travle",
-    "scoreHelp": "Enter the number of extra guesses shown in the completed daily result (+0 is best). Do not enter failed attempts."
+    "scoreHelp": "Enter the number of extra guesses shown in the completed daily result (+0 is best). Do not enter failed attempts.",
+    "embedNote": "User reports a domain-not-recognized warning inside the iframe."
   }
 ]
