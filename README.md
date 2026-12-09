@@ -37,3 +37,5 @@ Prefer polished, accessible, mobile-friendly, genuinely ad-free open-source game
 
 ## Status
 Minimalist UI redesign implemented. JavaScript syntax and static DOM reference checks completed. Live browser, external framing and D1 end-to-end tests require a configured deployment. Friends, private messaging, invitations, unread counts, blocking/reporting, verified scores, lower-is-better scoring and account-synced appearance/favorites are not yet implemented. See the repository for changes.
+
+<!-- Production deployment trigger: 2026-12-09. -->
