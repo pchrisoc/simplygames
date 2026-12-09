@@ -90,7 +90,7 @@ if(g.mode==='link'||g.mode==='embed'){
  const url=safeUrl(g.url);if(!url){box.append(el('p',null,'Game URL is unavailable.'));return}
  if(g.launchMode==='external'){const launch=el('div','external-launch'),link=el('a','primary','Open '+g.title+' ↗');link.href=url;link.target='_blank';link.rel='noopener noreferrer';launch.append(artwork(g),el('h2',null,g.title),el('p',null,'Play on the official website, then return here to save or share your result.'),link,button('Submit score','quiet',()=>manualScore(g)),button('Share best','quiet',()=>shareBest(g)));box.append(launch);const original=el('a',null,'Open official site');original.href=url;original.target='_blank';original.rel='noopener noreferrer';original.id='playerExternal';$('playerMenu').prepend(original);if(userInitiated)link.click();return}
  const frame=el('iframe');frame.title=g.title;frame.src=url;frame.referrerPolicy='strict-origin-when-cross-origin';frame.sandbox='allow-scripts allow-same-origin allow-forms allow-popups allow-popups-to-escape-sandbox allow-pointer-lock';frame.allow='fullscreen; clipboard-write';frame.allowFullscreen=true;activeFrame=frame;$('player').classList.add('embedded');box.append(frame);
- const link=el('a','quiet','Open official site ↗');link.href=url;link.target='_blank';link.rel='noopener noreferrer';link.id='playerExternal';$('playerMenu').prepend(link);
+ const link=el('a','quiet',g.fallbackTarget==='_self'?'Open official site in this tab':'Open official site ↗');link.href=url;link.target=g.fallbackTarget==='_self'?'_self':'_blank';link.rel='noopener noreferrer';link.id='playerExternal';$('playerMenu').prepend(link);
  $('playerStatus').textContent='If the site refuses to load here, use Open official site. Enter scores manually.';
  return
 }
