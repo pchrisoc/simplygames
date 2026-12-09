@@ -167,6 +167,21 @@ export async function onRequest({request,env,params}){
    const rows=await db.prepare("SELECT m.id,COALESCE(u.username,p.name) AS name,m.body,m.game,m.score,m.created,m.profile_id=? AS mine FROM social_messages m JOIN profiles p ON p.id=m.profile_id LEFT JOIN profile_usernames u ON u.profile_id=p.id WHERE m.room=? ORDER BY m.id DESC LIMIT 60").bind(p.id,room).all();
    return json({messages:rows.results.reverse().map(m=>({...m,source:m.game?(nativeGames.has(m.game)?"Native · unverified":"External · self-reported"):null}))});
  }
+ if(request.method==="GET"&&route==="leaderboard-overview"){
+   const period=url.searchParams.get("period")||"all";if(!["all","week","today","month"].includes(period))return json({error:"Invalid period"},400);
+   const since=new Date();if(period==="week")since.setUTCDate(since.getUTCDate()-6);if(period==="month")since.setUTCDate(since.getUTCDate()-29);since.setUTCHours(0,0,0,0);
+   const cutoff=period==="all"?null:since.toISOString();
+   const base=period==="all"?"SELECT profile_id,game,best,updated FROM shared_bests":"SELECT e.profile_id,e.game,MAX(e.score) AS best,MIN(e.created) AS updated FROM score_events e JOIN shared_bests s ON s.profile_id=e.profile_id AND s.game=e.game WHERE e.created>=? GROUP BY e.profile_id,e.game";
+   // Equal weighting per game: never add incomparable scores across games.
+   const cte="WITH eligible AS ("+base+"), ranked AS (SELECT *,RANK() OVER(PARTITION BY game ORDER BY best DESC) AS place,ROW_NUMBER() OVER(PARTITION BY game ORDER BY best DESC,updated ASC,profile_id ASC) AS representative,COUNT(*) OVER(PARTITION BY game) AS participants FROM eligible)";
+   const query=(sql,...args)=>db.prepare(cte+" "+sql).bind(...(cutoff?[cutoff]:[]),...args);
+   const [games,players,personal]=await Promise.all([
+     query("SELECT r.game,r.best,COALESCE(u.username,p.name) AS name,r.participants,r.profile_id=? AS mine,(SELECT place FROM ranked m WHERE m.game=r.game AND m.profile_id=?) AS my_rank,(SELECT best FROM ranked m WHERE m.game=r.game AND m.profile_id=?) AS my_shared_best FROM ranked r JOIN profiles p ON p.id=r.profile_id LEFT JOIN profile_usernames u ON u.profile_id=p.id WHERE representative=1 ORDER BY r.game",p.id,p.id,p.id).all(),
+     query("SELECT COALESCE(u.username,p.name) AS name,r.profile_id=? AS mine,SUM(CASE WHEN place=1 THEN 1 ELSE 0 END) AS wins,COUNT(*) AS games FROM ranked r JOIN profiles p ON p.id=r.profile_id LEFT JOIN profile_usernames u ON u.profile_id=p.id GROUP BY r.profile_id ORDER BY wins DESC,games DESC,r.profile_id LIMIT 50",p.id).all(),
+     period==="all"?db.prepare("SELECT game,best,played FROM scores WHERE profile_id=?").bind(p.id).all():db.prepare("SELECT game,MAX(score) AS best,COUNT(*) AS played FROM score_events WHERE profile_id=? AND created>=? GROUP BY game").bind(p.id,cutoff).all()
+   ]);
+   return json({games:games.results,players:players.results,personal:personal.results});
+ }
  if(request.method==="GET"&&route==="leaderboard"){
    const game=url.searchParams.get("game");if(!validRoom(game))return json({error:"Invalid game"},400);
    const period=url.searchParams.get("period")||"all";if(!["all","week","today","month"].includes(period))return json({error:"Invalid period"},400);
