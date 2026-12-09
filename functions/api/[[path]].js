@@ -210,6 +210,10 @@ export async function onRequest({request,env,params}){
    if(!inserted.meta.changes)return json({error:"Too many messages. Try again shortly."},429);
    return json({ok:true});
  }
+ if(request.method==="POST"&&route==="publish-existing"){
+   await db.prepare("INSERT INTO shared_bests(profile_id,game,best,updated) SELECT s.profile_id,s.game,s.best,COALESCE((SELECT MIN(e.created) FROM score_events e WHERE e.profile_id=s.profile_id AND e.game=s.game AND e.score=s.best),s.updated) FROM scores s WHERE s.profile_id=? ON CONFLICT(profile_id,game) DO UPDATE SET best=MAX(best,excluded.best),updated=CASE WHEN excluded.best>best THEN excluded.updated WHEN excluded.best=best THEN MIN(updated,excluded.updated) ELSE updated END").bind(p.id).run();
+   return json({ok:true});
+ }
  if(request.method==="POST"&&route==="unshare"){
    const b=await request.json();if(!validRoom(b.game))return json({error:"Invalid game"},400);
    await db.batch([db.prepare("DELETE FROM shared_bests WHERE profile_id=? AND game=?").bind(p.id,b.game),db.prepare("DELETE FROM social_messages WHERE profile_id=? AND game=?").bind(p.id,b.game)]);return json({ok:true});
