@@ -178,30 +178,6 @@
     "otherModes": "Classic, Endless and multiplayer"
   },
   {
-    "id": "outlier-duel",
-    "title": "Outlier Duel",
-    "description": "Find rare answers across five trivia prompts and challenge friends.",
-    "tags": [
-      "Daily",
-      "Trivia",
-      "Multiplayer"
-    ],
-    "url": "https://outlierduel.com/daily/",
-    "mode": "link",
-    "launchMode": "external",
-    "scorePolicy": "daily",
-    "addedAt": "2026-12-09",
-    "integrationStatus": "provisional-official-link",
-    "color": "#456b80",
-    "scoreMode": "daily-challenge",
-    "resetZone": "UTC",
-    "rankedMode": "Daily Duel",
-    "scoreLabel": "Final points (0–500)",
-    "scoreHelp": "Enter the five-prompt UTC daily duel total. SimplyGames accepts one competitive result per daily set, even if the publisher allows replays.",
-    "scoreMax": 500,
-    "scoreUnit": "points"
-  },
-  {
     "id": "palette",
     "title": "Palette",
     "description": "Match target colours in daily visual puzzles.",
