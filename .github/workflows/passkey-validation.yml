@@ -9,6 +9,7 @@ on:
       - 'migrations/**'
       - 'package.json'
       - 'tests/**'
+      - 'maintenance/**'
       - '.github/workflows/passkey-validation.yml'
   pull_request:
     paths:
@@ -18,6 +19,7 @@ on:
       - 'migrations/**'
       - 'package.json'
       - 'tests/**'
+      - 'maintenance/**'
 permissions:
   contents: read
 jobs:
