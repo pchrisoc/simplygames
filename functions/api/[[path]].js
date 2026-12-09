@@ -5,6 +5,11 @@ import {generateRegistrationOptions,verifyRegistrationResponse,generateAuthentic
 const lowerList=[...lowerWinsGames].map(g=>"'"+g+"'").join(",");
 const rankValue=(game,value)=>"CASE WHEN "+game+" IN ("+lowerList+") THEN -"+value+" ELSE "+value+" END";
 const bestValue=(game,value)=>"CASE WHEN "+game+" IN ("+lowerList+") THEN MIN("+value+") ELSE MAX("+value+") END";
+// Whole-word profanity filter; applied on write and read to cover existing chat.
+const profanityWords=["fuck(?:s|ed|ing|er|ers)?","motherfuck(?:er|ers|ing)?","shit(?:s|ty|ting|head|heads)?","bullshit","asshole(?:s)?","bitch(?:es|y|ing)?","bastard(?:s)?","dick(?:s|head|heads)?","cunt(?:s)?","piss(?:ed|ing)?","whore(?:s)?","slut(?:s)?","twat(?:s)?","cock(?:sucker|suckers|s)?","fag(?:s|got|gots)?","nigg(?:er|ers|a|as)","retard(?:ed|s)?","damn(?:ed|it)?","crap","ass"];
+const profanityPattern=new RegExp("(?<![\\p{L}\\p{N}_])(?:"+profanityWords.join("|") + ")(?![\\p{L}\\p{N}_])","giu");
+const profanityObfuscated=/(?<![\p{L}\p{N}_])(?:f[\W_]*[u*@][\W_]*c?[\W_]*k|sh[\W_]*[i1!*][\W_]*t|b[\W_]*[i1!*][\W_]*t[\W_]*c[\W_]*h)(?![\p{L}\p{N}_])/giu;
+function censorChat(body){return String(body??"").replace(profanityPattern,m=>"*".repeat([...m].length)).replace(profanityObfuscated,m=>"*".repeat([...m].length))}
 const json=(data,status=200,headers={})=>new Response(JSON.stringify(data),{status,headers:{"Content-Type":"application/json; charset=utf-8","Cache-Control":"no-store",...headers}});
 const token=()=>Array.from(crypto.getRandomValues(new Uint8Array(32)),v=>v.toString(16).padStart(2,"0")).join("");
 const hash=async s=>Array.from(new Uint8Array(await crypto.subtle.digest("SHA-256",new TextEncoder().encode(s))),v=>v.toString(16).padStart(2,"0")).join("");
@@ -169,7 +174,7 @@ export async function onRequest({request,env,params}){
 
  if(request.method==="GET"&&route==="chat"){
    const rows=await db.prepare("SELECT m.id,COALESCE(u.username,p.name) AS name,m.body,m.game,m.score,m.created,m.profile_id=? AS mine FROM social_messages m JOIN profiles p ON p.id=m.profile_id LEFT JOIN profile_usernames u ON u.profile_id=p.id ORDER BY m.id DESC LIMIT 60").bind(p.id).all();
-   return json({messages:rows.results.reverse().map(m=>({...m,source:m.game?(nativeGames.has(m.game)?"Native · unverified":"External · self-reported"):null}))});
+   return json({messages:rows.results.reverse().map(m=>({...m,body:censorChat(m.body),source:m.game?(nativeGames.has(m.game)?"Native · unverified":"External · self-reported"):null}))});
  }
  if(request.method==="GET"&&route==="leaderboard-overview"){
    const period=url.searchParams.get("period")||"all";if(!["all","week","today","month"].includes(period))return json({error:"Invalid period"},400);
@@ -209,7 +214,7 @@ export async function onRequest({request,env,params}){
    const b=await request.json(),room="general";
    const now=new Date().toISOString(),cutoff=new Date(Date.now()-10000).toISOString();
    let body="",game=null,score=null;
-   if(route==="chat"){body=typeof b.body==="string"?b.body.trim():"";if(!body||body.length>500)return json({error:"Message must be 1–500 characters"},400)}
+   if(route==="chat"){body=typeof b.body==="string"?b.body.trim():"";if(!body||body.length>500)return json({error:"Message must be 1–500 characters"},400);body=censorChat(body)}
    else {game=b.game;if(!validRoom(game))return json({error:"Invalid game"},400);const cycle=dailyCycle(game);const record=await db.prepare("SELECT "+(lowerWinsGames.has(game)?"MIN":"MAX")+"(score) AS best FROM score_events WHERE profile_id=? AND game=? AND created>=? AND created<? HAVING COUNT(*)>0").bind(p.id,game,cycle.start,cycle.next).first();if(!record)return json({error:"Submit a result in the current cycle first"},400);score=record.best}
    const inserted=await db.prepare("INSERT INTO social_messages(profile_id,room,body,game,score,created) SELECT ?,?,?,?,?,? WHERE (SELECT COUNT(*) FROM social_messages WHERE profile_id=? AND created>=?) < 4").bind(p.id,room,body,game,score,now,p.id,cutoff).run();
    if(!inserted.meta.changes)return json({error:"Too many messages. Try again shortly."},429);
