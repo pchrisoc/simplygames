@@ -113,6 +113,18 @@ test('passkey registration, legacy login rejection, backup passkey enrollment, u
  await a('score',{game:'jinxed',score:22,event:'00000000-0000-4000-8000-000000000012',source:'manual'});
  const repeatable=await a('score-status?game=jinxed');assert.equal(repeatable.dailyLimited,false);assert.equal(repeatable.submitted,false);assert.equal(repeatable.resetAt,null);
  const jinxed=(await a('me')).scores.find(s=>s.game==='jinxed');assert.equal(jinxed.played,2);assert.equal(jinxed.best,22);assert.equal((await b('leaderboard?game=jinxed&period=today')).entries[0].best,22);
+ // Guess-based games rank smallest successful result first in every period.
+ for(const [game,first,second] of [['globle',6,3],['travle',4,0]]){
+   await a('score',{game,score:first,event:randomBytes(18).toString('hex'),source:'manual'});
+   await b('score',{game,score:second,event:randomBytes(18).toString('hex'),source:'manual'});
+   for(const period of ['today','week','month','all']){
+     const board=await a('leaderboard?game='+game+'&period='+period);
+     assert.deepEqual(board.entries.map(x=>x.best),[second,first]);
+     assert.equal(board.my_rank,2);assert.equal(board.personal.best,first);
+     const overview=await a('leaderboard-overview?period='+period+'&games='+game);
+     assert.equal(overview.games[0].best,second);assert.equal(overview.games[0].my_rank,2);
+   }
+ }
  await a('friends',{action:'request',username:'@bOB'});
  const list=await b('friends');assert.equal(list.friends[0].username,'Alice');assert.equal(list.friends[0].status,'pending');
  await b('friends',{action:'accept',id:created.profile.id});
