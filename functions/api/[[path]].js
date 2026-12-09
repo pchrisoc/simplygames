@@ -173,8 +173,13 @@ export async function onRequest({request,env,params}){
    const cutoff=period==="all"?null:since.toISOString();
    const base=period==="all"?"SELECT profile_id,game,best,updated FROM shared_bests":"SELECT profile_id,game,score AS best,created AS updated FROM (SELECT e.profile_id,e.game,e.score,e.created,ROW_NUMBER() OVER(PARTITION BY e.profile_id,e.game ORDER BY e.score DESC,e.created ASC,e.event_id ASC) AS n FROM score_events e JOIN shared_bests s ON s.profile_id=e.profile_id AND s.game=e.game WHERE e.created>=?) WHERE n=1";
    // Equal weighting per game: never add incomparable scores across games.
-   const cte="WITH eligible AS ("+base+"), ranked AS (SELECT *,RANK() OVER(PARTITION BY game ORDER BY best DESC) AS place,ROW_NUMBER() OVER(PARTITION BY game ORDER BY best DESC,updated ASC,profile_id ASC) AS representative,COUNT(*) OVER(PARTITION BY game) AS participants FROM eligible)";
-   const query=(sql,...args)=>db.prepare(cte+" "+sql).bind(...(cutoff?[cutoff]:[]),...args);
+   const requested=url.searchParams.get("games");
+   const scope=requested===null?null:[...new Set(requested.split(",").filter(Boolean))];
+   if(scope&&(scope.length>250||scope.some(g=>!validRoom(g))))return json({error:"Invalid game list"},400);
+   if(scope&&!scope.length)return json({games:[],players:[],personal:[]});
+   const filter=scope?" WHERE game IN ("+scope.map(()=>"?").join(",")+")":"";
+   const cte="WITH eligible AS (SELECT * FROM ("+base+")"+filter+"), ranked AS (SELECT *,RANK() OVER(PARTITION BY game ORDER BY best DESC) AS place,ROW_NUMBER() OVER(PARTITION BY game ORDER BY best DESC,updated ASC,profile_id ASC) AS representative,COUNT(*) OVER(PARTITION BY game) AS participants FROM eligible)";
+   const query=(sql,...args)=>db.prepare(cte+" "+sql).bind(...(cutoff?[cutoff]:[]),...(scope||[]),...args);
    const [games,players,personal]=await Promise.all([
      query("SELECT r.game,r.best,COALESCE(u.username,p.name) AS name,r.participants,r.profile_id=? AS mine,(SELECT place FROM ranked m WHERE m.game=r.game AND m.profile_id=?) AS my_rank,(SELECT best FROM ranked m WHERE m.game=r.game AND m.profile_id=?) AS my_shared_best FROM ranked r JOIN profiles p ON p.id=r.profile_id LEFT JOIN profile_usernames u ON u.profile_id=p.id WHERE representative=1 ORDER BY r.game",p.id,p.id,p.id).all(),
      query("SELECT COALESCE(u.username,p.name) AS name,r.profile_id=? AS mine,SUM(CASE WHEN place=1 THEN 1 ELSE 0 END) AS wins,COUNT(*) AS games FROM ranked r JOIN profiles p ON p.id=r.profile_id LEFT JOIN profile_usernames u ON u.profile_id=p.id GROUP BY r.profile_id ORDER BY wins DESC,games DESC,r.profile_id LIMIT 50",p.id).all(),
