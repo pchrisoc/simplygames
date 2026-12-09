@@ -8,6 +8,7 @@ on:
       - 'schema.sql'
       - 'migrations/**'
       - 'package.json'
+      - 'tests/**'
       - '.github/workflows/passkey-validation.yml'
   pull_request:
     paths:
@@ -16,6 +17,7 @@ on:
       - 'schema.sql'
       - 'migrations/**'
       - 'package.json'
+      - 'tests/**'
 permissions:
   contents: read
 jobs:
@@ -51,5 +53,7 @@ jobs:
           assert db.execute("DELETE FROM webauthn_flows WHERE flow_hash='test' RETURNING challenge").fetchone()==('challenge',)
           assert db.execute("DELETE FROM webauthn_flows WHERE flow_hash='test' RETURNING challenge").fetchone() is None
           PY
+      - name: Verify signed WebAuthn and friend requests
+        run: node --test tests/auth.test.js
       - name: Build Pages Functions
         run: npx --yes wrangler pages functions build --outfile=/tmp/simplygames-worker.js
