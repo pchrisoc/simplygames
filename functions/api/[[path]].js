@@ -37,10 +37,10 @@ export async function onRequest({request,env,params}){
  }
  if(request.method==="GET"&&route==="leaderboard"){
    const game=url.searchParams.get("game");if(!validRoom(game))return json({error:"Invalid game"},400);
-   const period=url.searchParams.get("period")||"all";if(!["all","week","today"].includes(period))return json({error:"Invalid period"},400);
-   const since=new Date();if(period==="week")since.setUTCDate(since.getUTCDate()-6);since.setUTCHours(0,0,0,0);
-   const rows=period==="all"?await db.prepare("SELECT p.name,s.best,s.updated FROM shared_bests s JOIN profiles p ON p.id=s.profile_id WHERE s.game=? ORDER BY s.best DESC,s.updated ASC,p.id ASC LIMIT 50").bind(game).all():await db.prepare("SELECT p.name,MAX(e.score) AS best,MIN(e.created) AS updated FROM score_events e JOIN profiles p ON p.id=e.profile_id JOIN shared_bests s ON s.profile_id=e.profile_id AND s.game=e.game WHERE e.game=? AND e.created>=? GROUP BY p.id,p.name ORDER BY best DESC,updated ASC,p.id ASC LIMIT 50").bind(game,since.toISOString()).all();
-   return json({entries:rows.results,source:nativeGames.has(game)?"Native · client-reported":"External · self-reported"});
+   const period=url.searchParams.get("period")||"all";if(!["all","week","today","month"].includes(period))return json({error:"Invalid period"},400);
+   const since=new Date();if(period==="week")since.setUTCDate(since.getUTCDate()-6);if(period==="month")since.setUTCDate(since.getUTCDate()-29);since.setUTCHours(0,0,0,0);
+   const rows=period==="all"?await db.prepare("SELECT p.name,s.best,s.updated,p.id=? AS mine,COALESCE((SELECT t.source FROM score_events e LEFT JOIN score_event_sources t ON t.profile_id=e.profile_id AND t.event_id=e.event_id WHERE e.profile_id=s.profile_id AND e.game=s.game AND e.score=s.best AND e.created<=s.updated ORDER BY e.created ASC,e.event_id ASC LIMIT 1),'unknown') AS source FROM shared_bests s JOIN profiles p ON p.id=s.profile_id WHERE s.game=? ORDER BY s.best DESC,s.updated ASC,p.id ASC LIMIT 50").bind(p.id,game).all():await db.prepare("WITH ranked AS (SELECT e.profile_id,e.score,e.created,COALESCE(t.source,'unknown') AS source,ROW_NUMBER() OVER (PARTITION BY e.profile_id ORDER BY e.score DESC,e.created ASC,e.event_id ASC) AS n FROM score_events e JOIN shared_bests s ON s.profile_id=e.profile_id AND s.game=e.game LEFT JOIN score_event_sources t ON t.profile_id=e.profile_id AND t.event_id=e.event_id WHERE e.game=? AND e.created>=?) SELECT p.name,r.score AS best,r.created AS updated,r.source,p.id=? AS mine FROM ranked r JOIN profiles p ON p.id=r.profile_id WHERE r.n=1 ORDER BY r.score DESC,r.created ASC,p.id ASC LIMIT 50").bind(game,since.toISOString(),p.id).all();
+   return json({entries:rows.results,source:"Community scores · unverified"});
  }
  if(request.method==="POST"&&(route==="chat"||route==="share")){
    const b=await request.json(),room=b.room||"general";if(!validRoom(room))return json({error:"Invalid room"},400);
@@ -64,7 +64,8 @@ export async function onRequest({request,env,params}){
  if(request.method==="GET"&&route==="me")return json({profile:p,...await state(db,p.id)});
  if(request.method==="POST"&&route==="score"){
    const b=await request.json();if(typeof b.game!=="string"||!/^[a-z0-9-]{1,50}$/.test(b.game)||typeof b.event!=="string"||!/^[0-9a-f-]{36}$/.test(b.event)||!Number.isSafeInteger(b.score)||b.score<0||b.score>100000000)return json({error:"Invalid score"},400);
-   await db.prepare("INSERT OR IGNORE INTO score_events(profile_id,event_id,game,score,created) VALUES(?,?,?,?,?)").bind(p.id,b.event,b.game,b.score,new Date().toISOString()).run();
+   const source=["manual","automatic"].includes(b.source)?b.source:"unknown",created=new Date().toISOString();
+   await db.batch([db.prepare("INSERT OR IGNORE INTO score_events(profile_id,event_id,game,score,created) VALUES(?,?,?,?,?)").bind(p.id,b.event,b.game,b.score,created),db.prepare("INSERT OR IGNORE INTO score_event_sources(profile_id,event_id,source) SELECT profile_id,event_id,? FROM score_events WHERE profile_id=? AND event_id=? AND created=?").bind(source,p.id,b.event,created)]);
    return json({profile:p,...await state(db,p.id)});
  }
  return json({error:"Not found"},404);
