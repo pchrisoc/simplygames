@@ -1,3 +1,4 @@
+import {dailyCycle,resetZones} from './daily.js';
 import {generateRegistrationOptions,verifyRegistrationResponse,generateAuthenticationOptions,verifyAuthenticationResponse} from '@simplewebauthn/server';
 // Cloudflare Pages Function. Bind a D1 database as DB.
 const json=(data,status=200,headers={})=>new Response(JSON.stringify(data),{status,headers:{"Content-Type":"application/json; charset=utf-8","Cache-Control":"no-store",...headers}});
@@ -169,8 +170,12 @@ export async function onRequest({request,env,params}){
  if(request.method==="GET"&&route==="leaderboard-overview"){
    const period=url.searchParams.get("period")||"all";if(!["all","week","today","month"].includes(period))return json({error:"Invalid period"},400);
    const since=new Date();if(period==="week")since.setUTCDate(since.getUTCDate()-6);if(period==="month")since.setUTCDate(since.getUTCDate()-29);since.setUTCHours(0,0,0,0);
-   const cutoff=period==="all"?null:since.toISOString();
-   const base=period==="all"?"SELECT profile_id,game,best,updated FROM shared_bests":"SELECT profile_id,game,score AS best,created AS updated FROM (SELECT e.profile_id,e.game,e.score,e.created,ROW_NUMBER() OVER(PARTITION BY e.profile_id,e.game ORDER BY e.score DESC,e.created ASC,e.event_id ASC) AS n FROM score_events e JOIN shared_bests s ON s.profile_id=e.profile_id AND s.game=e.game WHERE e.created>=?) WHERE n=1";
+   const cutoff=period==="all"?null:since.toISOString(),now=Date.now();
+   const zoneGames=Object.keys(resetZones).filter(g=>resetZones[g]!=="UTC");
+   const dailyArgs=zoneGames.flatMap(g=>[g,dailyCycle(g,now).start]);
+   const boundary=period==="today"?"CASE e.game "+zoneGames.map(()=>"WHEN ? THEN ?").join(" ")+" ELSE ? END":"?";
+   const cutoffArgs=cutoff?(period==="today"?[...dailyArgs,cutoff]:[cutoff]):[];
+   const base=period==="all"?"SELECT profile_id,game,best,updated FROM shared_bests":"SELECT profile_id,game,score AS best,created AS updated FROM (SELECT e.profile_id,e.game,e.score,e.created,ROW_NUMBER() OVER(PARTITION BY e.profile_id,e.game ORDER BY e.score DESC,e.created ASC,e.event_id ASC) AS n FROM score_events e JOIN shared_bests s ON s.profile_id=e.profile_id AND s.game=e.game WHERE e.created>="+boundary+") WHERE n=1";
    // Equal weighting per game: never add incomparable scores across games.
    const requested=url.searchParams.get("games");
    const scope=requested===null?null:[...new Set(requested.split(",").filter(Boolean))];
@@ -178,21 +183,21 @@ export async function onRequest({request,env,params}){
    if(scope&&!scope.length)return json({games:[],players:[],personal:[]});
    const filter=scope?" WHERE game IN ("+scope.map(()=>"?").join(",")+")":"";
    const cte="WITH eligible AS (SELECT * FROM ("+base+")"+filter+"), ranked AS (SELECT *,RANK() OVER(PARTITION BY game ORDER BY best DESC) AS place,ROW_NUMBER() OVER(PARTITION BY game ORDER BY best DESC,updated ASC,profile_id ASC) AS representative,COUNT(*) OVER(PARTITION BY game) AS participants FROM eligible)";
-   const query=(sql,...args)=>db.prepare(cte+" "+sql).bind(...(cutoff?[cutoff]:[]),...(scope||[]),...args);
+   const query=(sql,...args)=>db.prepare(cte+" "+sql).bind(...cutoffArgs,...(scope||[]),...args);
    const [games,players,personal]=await Promise.all([
      query("SELECT r.game,r.best,COALESCE(u.username,p.name) AS name,r.participants,r.profile_id=? AS mine,(SELECT place FROM ranked m WHERE m.game=r.game AND m.profile_id=?) AS my_rank,(SELECT best FROM ranked m WHERE m.game=r.game AND m.profile_id=?) AS my_shared_best FROM ranked r JOIN profiles p ON p.id=r.profile_id LEFT JOIN profile_usernames u ON u.profile_id=p.id WHERE representative=1 ORDER BY r.game",p.id,p.id,p.id).all(),
      query("SELECT COALESCE(u.username,p.name) AS name,r.profile_id=? AS mine,SUM(CASE WHEN place=1 THEN 1 ELSE 0 END) AS wins,COUNT(*) AS games FROM ranked r JOIN profiles p ON p.id=r.profile_id LEFT JOIN profile_usernames u ON u.profile_id=p.id GROUP BY r.profile_id ORDER BY wins DESC,games DESC,r.profile_id LIMIT 50",p.id).all(),
-     period==="all"?db.prepare("SELECT game,best,played FROM scores WHERE profile_id=?").bind(p.id).all():db.prepare("SELECT game,MAX(score) AS best,COUNT(*) AS played FROM score_events WHERE profile_id=? AND created>=? GROUP BY game").bind(p.id,cutoff).all()
+     period==="all"?db.prepare("SELECT game,best,played FROM scores WHERE profile_id=?").bind(p.id).all():db.prepare("SELECT e.game,MAX(e.score) AS best,COUNT(*) AS played FROM score_events e WHERE e.profile_id=? AND e.created>="+boundary+" GROUP BY e.game").bind(p.id,...cutoffArgs).all()
    ]);
    return json({games:games.results,players:players.results,personal:personal.results});
  }
  if(request.method==="GET"&&route==="leaderboard"){
    const game=url.searchParams.get("game");if(!validRoom(game))return json({error:"Invalid game"},400);
    const period=url.searchParams.get("period")||"all";if(!["all","week","today","month"].includes(period))return json({error:"Invalid period"},400);
-   const since=new Date();if(period==="week")since.setUTCDate(since.getUTCDate()-6);if(period==="month")since.setUTCDate(since.getUTCDate()-29);since.setUTCHours(0,0,0,0);
-   const rows=period==="all"?await db.prepare("SELECT COALESCE(u.username,p.name) AS name,s.best,s.updated,p.id=? AS mine,COALESCE((SELECT t.source FROM score_events e LEFT JOIN score_event_sources t ON t.profile_id=e.profile_id AND t.event_id=e.event_id WHERE e.profile_id=s.profile_id AND e.game=s.game AND e.score=s.best AND e.created<=s.updated ORDER BY e.created ASC,e.event_id ASC LIMIT 1),'unknown') AS source FROM shared_bests s JOIN profiles p ON p.id=s.profile_id LEFT JOIN profile_usernames u ON u.profile_id=p.id WHERE s.game=? ORDER BY s.best DESC,s.updated ASC,p.id ASC LIMIT 50").bind(p.id,game).all():await db.prepare("WITH ranked AS (SELECT e.profile_id,e.score,e.created,COALESCE(t.source,'unknown') AS source,ROW_NUMBER() OVER (PARTITION BY e.profile_id ORDER BY e.score DESC,e.created ASC,e.event_id ASC) AS n FROM score_events e JOIN shared_bests s ON s.profile_id=e.profile_id AND s.game=e.game LEFT JOIN score_event_sources t ON t.profile_id=e.profile_id AND t.event_id=e.event_id WHERE e.game=? AND e.created>=?) SELECT COALESCE(u.username,p.name) AS name,r.score AS best,r.created AS updated,r.source,p.id=? AS mine FROM ranked r JOIN profiles p ON p.id=r.profile_id LEFT JOIN profile_usernames u ON u.profile_id=p.id WHERE r.n=1 ORDER BY r.score DESC,r.created ASC,p.id ASC LIMIT 50").bind(game,since.toISOString(),p.id).all();
-   const personal=period==="all"?await db.prepare("SELECT best,played FROM scores WHERE profile_id=? AND game=?").bind(p.id,game).first():await db.prepare("SELECT MAX(score) AS best,COUNT(*) AS played FROM score_events WHERE profile_id=? AND game=? AND created>=? HAVING COUNT(*)>0").bind(p.id,game,since.toISOString()).first();
-   const ranking=period==="all"?await db.prepare("SELECT place FROM (SELECT profile_id,RANK() OVER(ORDER BY best DESC) AS place FROM shared_bests WHERE game=?) WHERE profile_id=?").bind(game,p.id).first():await db.prepare("WITH eligible AS (SELECT e.profile_id,MAX(e.score) AS best FROM score_events e JOIN shared_bests s ON s.profile_id=e.profile_id AND s.game=e.game WHERE e.game=? AND e.created>=? GROUP BY e.profile_id),ranked AS (SELECT profile_id,RANK() OVER(ORDER BY best DESC) AS place FROM eligible) SELECT place FROM ranked WHERE profile_id=?").bind(game,since.toISOString(),p.id).first();
+   const since=new Date();if(period==="week")since.setUTCDate(since.getUTCDate()-6);if(period==="month")since.setUTCDate(since.getUTCDate()-29);since.setUTCHours(0,0,0,0);const cutoff=period==="today"?dailyCycle(game).start:since.toISOString();
+   const rows=period==="all"?await db.prepare("SELECT COALESCE(u.username,p.name) AS name,s.best,s.updated,p.id=? AS mine,COALESCE((SELECT t.source FROM score_events e LEFT JOIN score_event_sources t ON t.profile_id=e.profile_id AND t.event_id=e.event_id WHERE e.profile_id=s.profile_id AND e.game=s.game AND e.score=s.best AND e.created<=s.updated ORDER BY e.created ASC,e.event_id ASC LIMIT 1),'unknown') AS source FROM shared_bests s JOIN profiles p ON p.id=s.profile_id LEFT JOIN profile_usernames u ON u.profile_id=p.id WHERE s.game=? ORDER BY s.best DESC,s.updated ASC,p.id ASC LIMIT 50").bind(p.id,game).all():await db.prepare("WITH ranked AS (SELECT e.profile_id,e.score,e.created,COALESCE(t.source,'unknown') AS source,ROW_NUMBER() OVER (PARTITION BY e.profile_id ORDER BY e.score DESC,e.created ASC,e.event_id ASC) AS n FROM score_events e JOIN shared_bests s ON s.profile_id=e.profile_id AND s.game=e.game LEFT JOIN score_event_sources t ON t.profile_id=e.profile_id AND t.event_id=e.event_id WHERE e.game=? AND e.created>=?) SELECT COALESCE(u.username,p.name) AS name,r.score AS best,r.created AS updated,r.source,p.id=? AS mine FROM ranked r JOIN profiles p ON p.id=r.profile_id LEFT JOIN profile_usernames u ON u.profile_id=p.id WHERE r.n=1 ORDER BY r.score DESC,r.created ASC,p.id ASC LIMIT 50").bind(game,cutoff,p.id).all();
+   const personal=period==="all"?await db.prepare("SELECT best,played FROM scores WHERE profile_id=? AND game=?").bind(p.id,game).first():await db.prepare("SELECT MAX(score) AS best,COUNT(*) AS played FROM score_events WHERE profile_id=? AND game=? AND created>=? HAVING COUNT(*)>0").bind(p.id,game,cutoff).first();
+   const ranking=period==="all"?await db.prepare("SELECT place FROM (SELECT profile_id,RANK() OVER(ORDER BY best DESC) AS place FROM shared_bests WHERE game=?) WHERE profile_id=?").bind(game,p.id).first():await db.prepare("WITH eligible AS (SELECT e.profile_id,MAX(e.score) AS best FROM score_events e JOIN shared_bests s ON s.profile_id=e.profile_id AND s.game=e.game WHERE e.game=? AND e.created>=? GROUP BY e.profile_id),ranked AS (SELECT profile_id,RANK() OVER(ORDER BY best DESC) AS place FROM eligible) SELECT place FROM ranked WHERE profile_id=?").bind(game,cutoff,p.id).first();
    return json({entries:rows.results,personal:personal||null,my_rank:ranking?.place||null,source:"Community scores · unverified"});
  }
  if(request.method==="POST"&&(route==="chat"||route==="share")){
@@ -214,11 +219,21 @@ export async function onRequest({request,env,params}){
    const b=await request.json();if(!Number.isSafeInteger(b.id)||b.id<1)return json({error:"Invalid message"},400);
    await db.prepare("DELETE FROM social_messages WHERE profile_id=? AND id=?").bind(p.id,b.id).run();return json({ok:true});
  }
+ if(request.method==="GET"&&route==="score-status"){
+   const game=url.searchParams.get("game");if(!validRoom(game))return json({error:"Invalid game"},400);
+   const cycle=dailyCycle(game),existing=await db.prepare("SELECT score,created FROM score_events WHERE profile_id=? AND game=? AND created>=? AND created<? ORDER BY created LIMIT 1").bind(p.id,game,cycle.start,cycle.next).first();
+   return json({submitted:!!existing,score:existing?.score??null,resetAt:cycle.next,zone:cycle.zone});
+ }
  if(request.method==="GET"&&route==="me")return json({profile:await withUsername(db,p),...await state(db,p.id)});
  if(request.method==="POST"&&route==="score"){
    const b=await request.json();if(typeof b.game!=="string"||!/^[a-z0-9-]{1,50}$/.test(b.game)||typeof b.event!=="string"||!/^[0-9a-f-]{36}$/.test(b.event)||!Number.isSafeInteger(b.score)||b.score<0||b.score>100000000)return json({error:"Invalid score"},400);
-   const source=["manual","automatic"].includes(b.source)?b.source:"unknown",created=new Date().toISOString();
-   await db.batch([db.prepare("INSERT OR IGNORE INTO score_events(profile_id,event_id,game,score,created) VALUES(?,?,?,?,?)").bind(p.id,b.event,b.game,b.score,created),db.prepare("INSERT OR IGNORE INTO score_event_sources(profile_id,event_id,source) SELECT profile_id,event_id,? FROM score_events WHERE profile_id=? AND event_id=? AND created=?").bind(source,p.id,b.event,created)]);
+   const source=["manual","automatic"].includes(b.source)?b.source:"unknown",now=Date.now(),created=new Date(now).toISOString(),cycle=dailyCycle(b.game,now);
+   const prior=await db.prepare("SELECT game,score FROM score_events WHERE profile_id=? AND event_id=?").bind(p.id,b.event).first();
+   if(prior&&(prior.game!==b.game||prior.score!==b.score))return json({error:"Score event already used"},409);
+   if(!prior){
+     const results=await db.batch([db.prepare("INSERT OR IGNORE INTO score_events(profile_id,event_id,game,score,created) SELECT ?,?,?,?,? WHERE NOT EXISTS (SELECT 1 FROM score_events WHERE profile_id=? AND game=? AND created>=? AND created<?)").bind(p.id,b.event,b.game,b.score,created,p.id,b.game,cycle.start,cycle.next),db.prepare("INSERT OR IGNORE INTO score_event_sources(profile_id,event_id,source) SELECT profile_id,event_id,? FROM score_events WHERE profile_id=? AND event_id=? AND created=?").bind(source,p.id,b.event,created)]);
+     if(!results[0].meta.changes){const duplicate=await db.prepare("SELECT game,score FROM score_events WHERE profile_id=? AND event_id=?").bind(p.id,b.event).first();if(!duplicate||duplicate.game!==b.game||duplicate.score!==b.score)return json({error:"You already submitted a score for this daily game.",resetAt:cycle.next},409)}
+   }
    return json({profile:await withUsername(db,p),...await state(db,p.id)});
  }
  return json({error:"Not found"},404);
