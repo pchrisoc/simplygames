@@ -1,0 +1,11 @@
+{
+  "name": "simplygames",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=22"
+  },
+  "dependencies": {
+    "@simplewebauthn/server": "13.3.3"
+  }
+}
