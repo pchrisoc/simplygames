@@ -1,0 +1,55 @@
+name: Passkey validation
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'functions/**'
+      - 'index.html'
+      - 'schema.sql'
+      - 'migrations/**'
+      - 'package.json'
+      - '.github/workflows/passkey-validation.yml'
+  pull_request:
+    paths:
+      - 'functions/**'
+      - 'index.html'
+      - 'schema.sql'
+      - 'migrations/**'
+      - 'package.json'
+permissions:
+  contents: read
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --no-audit --no-fund
+      - name: Check JavaScript syntax
+        run: |
+          node --check 'functions/api/[[path]].js'
+          node --input-type=module -e "import fs from 'node:fs'; fs.writeFileSync('/tmp/simplygames-ui.mjs',fs.readFileSync('index.html','utf8').match(/<script type=\"module\">([\\s\\S]*?)<\\/script>/)[1])"
+          node --check /tmp/simplygames-ui.mjs
+      - name: Verify additive database migration
+        run: |
+          python3 - <<'PY'
+          import sqlite3, pathlib
+          db=sqlite3.connect(':memory:')
+          schema=pathlib.Path('schema.sql').read_text()
+          old=schema.split('-- Passkeys and revocable sessions.')[0]
+          db.executescript(old)
+          db.execute("INSERT INTO profiles(id,name,key_hash) VALUES('existing','Example','old-hash')")
+          db.execute("INSERT INTO scores(profile_id,game,best,played,updated) VALUES('existing','quickfire',7,1,'2026-01-01')")
+          migration=pathlib.Path('migrations/0001_passkeys.sql').read_text()
+          db.executescript(migration)
+          db.executescript(migration)
+          assert db.execute("SELECT best FROM scores WHERE profile_id='existing'").fetchone()==(7,)
+          assert db.execute("SELECT key_hash FROM profiles WHERE id='existing'").fetchone()==('old-hash',)
+          db.execute("INSERT INTO webauthn_flows VALUES('test','login','challenge',NULL,NULL,123)")
+          assert db.execute("DELETE FROM webauthn_flows WHERE flow_hash='test' RETURNING challenge").fetchone()==('challenge',)
+          assert db.execute("DELETE FROM webauthn_flows WHERE flow_hash='test' RETURNING challenge").fetchone() is None
+          PY
+      - name: Build Pages Functions
+        run: npx --yes wrangler pages functions build --outfile=/tmp/simplygames-worker.js
