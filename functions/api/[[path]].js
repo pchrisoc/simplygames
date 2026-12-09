@@ -1,4 +1,4 @@
-import {dailyCycle,resetZones,isDailyLimited} from './daily.js';
+import {dailyCycle,resetZones,isDailyLimited,unrankedGames,scoreMaximums} from './daily.js';
 import {generateRegistrationOptions,verifyRegistrationResponse,generateAuthenticationOptions,verifyAuthenticationResponse} from '@simplewebauthn/server';
 // Cloudflare Pages Function. Bind a D1 database as DB.
 const json=(data,status=200,headers={})=>new Response(JSON.stringify(data),{status,headers:{"Content-Type":"application/json; charset=utf-8","Cache-Control":"no-store",...headers}});
@@ -224,12 +224,15 @@ export async function onRequest({request,env,params}){
  }
  if(request.method==="GET"&&route==="score-status"){
    const game=url.searchParams.get("game");if(!validRoom(game))return json({error:"Invalid game"},400);
+   if(unrankedGames.has(game))return json({error:"Ranked scoring is not configured for this game"},400);
    const cycle=dailyCycle(game),existing=await db.prepare("SELECT score,created FROM score_events WHERE profile_id=? AND game=? AND created>=? AND created<? ORDER BY created LIMIT 1").bind(p.id,game,cycle.start,cycle.next).first();
    return json({dailyLimited:isDailyLimited(game),submitted:isDailyLimited(game)&&!!existing,score:existing?.score??null,resetAt:isDailyLimited(game)?cycle.next:null,zone:cycle.zone});
  }
  if(request.method==="GET"&&route==="me")return json({profile:await withUsername(db,p),...await state(db,p.id)});
  if(request.method==="POST"&&route==="score"){
    const b=await request.json();if(typeof b.game!=="string"||!/^[a-z0-9-]{1,50}$/.test(b.game)||typeof b.event!=="string"||!/^[0-9a-f-]{36}$/.test(b.event)||!Number.isSafeInteger(b.score)||b.score<0||b.score>100000000)return json({error:"Invalid score"},400);
+   if(unrankedGames.has(b.game))return json({error:"Ranked scoring is not configured for this game"},400);
+   if(b.score>(scoreMaximums[b.game]??100000000))return json({error:"Score exceeds the maximum for this game"},400);
    const source=["manual","automatic"].includes(b.source)?b.source:"unknown",now=Date.now(),created=new Date(now).toISOString(),cycle=dailyCycle(b.game,now);
    const prior=await db.prepare("SELECT game,score FROM score_events WHERE profile_id=? AND event_id=?").bind(p.id,b.event).first();
    if(prior&&(prior.game!==b.game||prior.score!==b.score))return json({error:"Score event already used"},409);
