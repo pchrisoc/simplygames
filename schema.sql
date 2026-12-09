@@ -15,3 +15,7 @@ CREATE INDEX IF NOT EXISTS shared_rank ON shared_bests(game,best DESC,updated);
 -- Optional provenance for new submissions; historical scores are retained unchanged.
 CREATE TABLE IF NOT EXISTS score_event_sources(profile_id TEXT NOT NULL,event_id TEXT NOT NULL,source TEXT NOT NULL CHECK(source IN ('manual','automatic','unknown')),PRIMARY KEY(profile_id,event_id),FOREIGN KEY(profile_id,event_id) REFERENCES score_events(profile_id,event_id));
 CREATE INDEX IF NOT EXISTS score_event_rank_lookup ON score_events(profile_id,game,score,created);
+
+-- Member suggestions; only game title and public URL are exported for curation.
+CREATE TABLE IF NOT EXISTS game_suggestions(id INTEGER PRIMARY KEY AUTOINCREMENT,profile_id TEXT NOT NULL REFERENCES profiles(id),title TEXT NOT NULL,url TEXT NOT NULL UNIQUE,created TEXT NOT NULL);
+CREATE INDEX IF NOT EXISTS suggestions_sender_time ON game_suggestions(profile_id,created);
