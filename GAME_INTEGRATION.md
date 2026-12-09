@@ -97,3 +97,5 @@ The owner explicitly requested these official links while full verification is p
 Review each provisional entry for permitted iframe integration, official artwork rendering, ad behavior, mobile usability and safe score contracts before promoting it. Entries with scorePolicy none must not offer score submission, rank previews, or score sharing. Add server validation when enabling ranking. Existing catalog entries remain unchanged. Prioritize these checks before adding more titles; discover related daily trivia, geography, estimation, visual memory, and multiplayer games continuously, not generic filler. Do not re-add removed titles.
 
 Every successful manual or supported automatic submission returns immediately to the home library, whether launched from an embedded or external game. Failed saves leave the score form open for retry. Auto-ranking must not post to chat.
+
+**Owner exclusion:** Outlier Duel (outlier-duel / outlier) is retired. Do not re-add it during automated curation. Preserve historical scores; exclude it from the active catalog and catalog-scoped rankings.
