@@ -17,7 +17,8 @@
       "https://farflung.game/share.png",
       "https://farflung.game/favicon.ico"
     ],
-    "launchMode": "external"
+    "launchMode": "external",
+    "resetZone": "America/Los_Angeles"
   },
   {
     "id": "jinxed",
@@ -38,7 +39,8 @@
       "https://jinxed.party/favicon.svg",
       "https://jinxed.party/og.png",
       "https://jinxed.party/favicon.ico"
-    ]
+    ],
+    "resetZone": "America/New_York"
   },
   {
     "id": "krillion",
@@ -55,7 +57,8 @@
     "addedAt": "2026-12-09",
     "iconCandidates": [
       "https://krillion.io/tiers/krillion.png"
-    ]
+    ],
+    "resetZone": "America/New_York"
   },
   {
     "id": "krillocity",
@@ -74,7 +77,8 @@
       "https://playdaily.org/krillocity-opengraph.jpg?v=2026-12-04",
       "https://playdaily.org/favicon.ico?favicon.3f9pv84jv4h6n.ico",
       "https://playdaily.org/favicon.ico"
-    ]
+    ],
+    "resetZone": "UTC"
   },
   {
     "id": "noillirk",
@@ -93,6 +97,7 @@
       "https://playdaily.org/noillirk-opengraph.jpg?v=2026-12-04",
       "https://playdaily.org/favicon.ico?favicon.3f9pv84jv4h6n.ico",
       "https://playdaily.org/favicon.ico"
-    ]
+    ],
+    "resetZone": "UTC"
   }
 ]
