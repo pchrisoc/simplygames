@@ -26,10 +26,37 @@ export async function onRequest({request,env,params}){
    return json({profile:p,...await state(db,p.id)},200,{"Set-Cookie":cookie(key)});
  }
  if(request.method==="POST"&&route==="logout")return json({ok:true},200,{"Set-Cookie":"__Host-sg=; Path=/; Secure; HttpOnly; SameSite=Lax; Max-Age=0"});
+ // Public curation feed: no account identifiers or private profile information.
+ if(request.method==="GET"&&route==="suggestion-feed"){
+   const u=new URL(request.url),after=Number(u.searchParams.get("after")||0);
+   if(!Number.isSafeInteger(after)||after<0)return json({error:"Invalid cursor"},400);
+   const rows=await db.prepare("SELECT id,title,url FROM game_suggestions WHERE id>? ORDER BY id LIMIT 51").bind(after).all();
+   const list=rows.results.slice(0,50);return json({suggestions:list,next:rows.results.length>50?list.at(-1).id:null});
+ }
  const p=await profile(db,getKey(request));if(!p)return json({error:"Not signed in"},401);
  const url=new URL(request.url);
  const validRoom=s=>typeof s==="string"&&/^[a-z0-9-]{1,50}$/.test(s);
  const nativeGames=new Set(["crowdline","quickfire"]);
+ if(request.method==="POST"&&route==="suggestions"){
+   const b=await request.json(),title=typeof b.title==="string"?b.title.trim():"";
+   if(!title||title.length>100||/[\u0000-\u001f\u007f]/.test(title))return json({error:"Enter a game title of 1–100 characters."},400);
+   let gameUrl;try{
+     if(typeof b.url!=="string"||b.url.length>500)throw Error();
+     const u=new URL(b.url.trim());
+     if(u.protocol!=="https:"||u.username||u.password||u.port||!u.hostname.includes(".")||u.hostname.endsWith(".local")||u.hostname.endsWith(".internal")||u.hostname.endsWith(".localhost")||/^\d+\.\d+\.\d+\.\d+$/.test(u.hostname)||u.hostname.includes(":"))throw Error();
+     u.search="";u.hash="";gameUrl=u.href;
+   }catch{return json({error:"Enter a public HTTPS game website (no private links)."},400)}
+   const cutoff=new Date(Date.now()-86400000).toISOString(),created=new Date().toISOString();
+   const prior=await db.prepare("SELECT id FROM game_suggestions WHERE url=?").bind(gameUrl).first();
+   if(prior)return json({error:"This game URL has already been suggested."},409);
+   const result=await db.prepare("INSERT OR IGNORE INTO game_suggestions(profile_id,title,url,created) SELECT ?,?,?,? WHERE (SELECT COUNT(*) FROM game_suggestions WHERE profile_id=? AND created>=?) < 3").bind(p.id,title,gameUrl,created,p.id,cutoff).run();
+   if(!result.meta.changes)return json({error:"Suggestion already submitted or daily limit reached."},429);
+   return json({ok:true},201);
+ }
+ if(request.method==="GET"&&route==="suggestions"){
+   const rows=await db.prepare("SELECT id,title,url,created FROM game_suggestions WHERE profile_id=? ORDER BY id DESC LIMIT 50").bind(p.id).all();return json({suggestions:rows.results});
+ }
+
  if(request.method==="GET"&&route==="chat"){
    const room=url.searchParams.get("room")||"general";if(!validRoom(room))return json({error:"Invalid room"},400);
    const rows=await db.prepare("SELECT m.id,p.name,m.body,m.game,m.score,m.created,m.profile_id=? AS mine FROM social_messages m JOIN profiles p ON p.id=m.profile_id WHERE m.room=? ORDER BY m.id DESC LIMIT 60").bind(p.id,room).all();
