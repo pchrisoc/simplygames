@@ -99,6 +99,11 @@ test('passkey registration, legacy login rejection, backup passkey enrollment, u
  assert.ok(global.messages.some(m=>m.body==='Hello back'));
  assert.deepEqual((await b('chat?room=quickfire')).messages.map(m=>m.id),global.messages.map(m=>m.id));
  assert.equal(sqlite.prepare("SELECT room FROM social_messages WHERE body='Hello all'").get().room,'general');
+ await a('score',{game:'jinxed',score:11,event:'00000000-0000-4000-8000-000000000011',source:'manual'});
+ await a('score',{game:'jinxed',score:22,event:'00000000-0000-4000-8000-000000000012',source:'manual'});
+ await a('score',{game:'jinxed',score:22,event:'00000000-0000-4000-8000-000000000012',source:'manual'});
+ const repeatable=await a('score-status?game=jinxed');assert.equal(repeatable.dailyLimited,false);assert.equal(repeatable.submitted,false);assert.equal(repeatable.resetAt,null);
+ const jinxed=(await a('me')).scores.find(s=>s.game==='jinxed');assert.equal(jinxed.played,2);assert.equal(jinxed.best,22);
  await a('friends',{action:'request',username:'@bOB'});
  const list=await b('friends');assert.equal(list.friends[0].username,'Alice');assert.equal(list.friends[0].status,'pending');
  await b('friends',{action:'accept',id:created.profile.id});
