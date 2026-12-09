@@ -101,7 +101,9 @@
     "scoreHelp": "Enter final points from a completed standard party game. Use the same pack and round count when comparing results.",
     "otherModes": "Daily Brew and custom variants",
     "launchMode": "embed",
-    "integrationStatus": "embed-first-pending-browser-verification"
+    "integrationStatus": "embed-first-pending-browser-verification",
+    "iosLaunchMode": "external",
+    "embedNote": "User reported blank embedded playback on iPhone; retain desktop embedding pending verification."
   },
   {
     "id": "krillion",
