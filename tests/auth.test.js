@@ -72,6 +72,29 @@ test('passkey registration, legacy login rejection, backup passkey enrollment, u
  await b('logout',{});await b('me',undefined,401);
  const opts=(await b('passkey/login-options',{})).options;
  assert.equal((await b('passkey/login',{response:backup.login(opts)})).profile.id,bob.profile.id);
+ await a('share',{game:'quickfire',room:'general'});
+ await b('score',{game:'quickfire',score:7,event:'00000000-0000-4000-8000-000000000003',source:'manual'});
+ await b('share',{game:'quickfire',room:'general'});
+ await a('score',{game:'crowdline',score:500,event:'00000000-0000-4000-8000-000000000004',source:'manual'});
+ for(const period of ['all','today','week','month']){
+   const overview=await a('leaderboard-overview?period='+period);
+   assert.equal(overview.personal.length,2);
+   assert.equal(overview.games.length,1);
+   assert.equal(overview.games[0].participants,2);
+   assert.equal(overview.games[0].my_rank,1);
+   assert.equal(overview.players.length,2);
+   assert.ok(overview.players.every(p=>p.wins===1&&p.games===1));
+   const ranks=await a('leaderboard?game=quickfire&period='+period);
+   assert.equal(ranks.personal.best,7);assert.equal(ranks.personal.played,1);assert.equal(ranks.my_rank,1);
+   const scoped=await a('leaderboard-overview?period='+period+'&games=krillion');
+   assert.equal(scoped.players.length,0);assert.equal(scoped.games.length,0);
+ }
+ await a('chat',{body:'Hello all',room:'quickfire'});
+ await b('chat',{body:'Hello back'});
+ const global=await a('chat');
+ assert.ok(global.messages.some(m=>m.body==='Hello back'));
+ assert.deepEqual((await b('chat?room=quickfire')).messages.map(m=>m.id),global.messages.map(m=>m.id));
+ assert.equal(sqlite.prepare("SELECT room FROM social_messages WHERE body='Hello all'").get().room,'general');
  await a('friends',{action:'request',username:'@bOB'});
  const list=await b('friends');assert.equal(list.friends[0].username,'Alice');assert.equal(list.friends[0].status,'pending');
  await b('friends',{action:'accept',id:created.profile.id});
