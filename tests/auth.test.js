@@ -55,6 +55,10 @@ test('passkey registration, legacy login rejection, backup passkey enrollment, u
  const created=await a('passkey/register',{enroll:false,response:auth.register(options)},201);
  assert.equal(created.profile.username,'Alice');assert.equal('recoveryKey' in created,false);assert.equal((await a('me')).profile.id,created.profile.id);
  await a('score',{game:'quickfire',score:7,event:'00000000-0000-4000-8000-000000000001',source:'manual'});
+ const daily=await a('score-status?game=quickfire');assert.equal(daily.submitted,true);assert.equal(daily.score,7);assert.ok(Date.parse(daily.resetAt)>Date.now());
+ await a('score',{game:'quickfire',score:7,event:'00000000-0000-4000-8000-000000000001',source:'manual'});
+ await a('score',{game:'quickfire',score:999,event:'00000000-0000-4000-8000-000000000009',source:'manual'},409);
+ assert.equal((await a('me')).scores[0].played,1);
  await b('passkey/register-options',{name:'ALICE',enroll:false},409);
  await a('logout',{});await a('me',undefined,401);
  let o=(await a('passkey/login-options',{})).options;
