@@ -107,6 +107,32 @@ export async function onRequest({request,env,params}){
  const url=new URL(request.url);
  const validRoom=s=>typeof s==="string"&&/^[a-z0-9-]{1,50}$/.test(s);
  const nativeGames=new Set(["crowdline","quickfire"]);
+ if(request.method==="GET"&&route==="friends"){
+   const rows=await db.prepare("SELECT p.id,p.name,f.status,f.requested_by=? AS outgoing FROM friendships f JOIN profiles p ON p.id=CASE WHEN f.profile_a=? THEN f.profile_b ELSE f.profile_a END WHERE f.profile_a=? OR f.profile_b=? ORDER BY CASE f.status WHEN 'pending' THEN 0 ELSE 1 END,p.name COLLATE NOCASE LIMIT 200").bind(p.id,p.id,p.id,p.id).all();
+   return json({friends:rows.results,code:p.id});
+ }
+ if(request.method==="POST"&&route==="friends"){
+   const b=await request.json(),other=typeof b.id==="string"?b.id.trim():"",action=b.action;
+   if(!/^[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}$/i.test(other)||other===p.id||!["request","accept","remove"].includes(action))return json({error:"Invalid friend or action"},400);
+   const [left,right]=[p.id,other].sort();
+   if(action==="request"){
+     const target=await db.prepare("SELECT id FROM profiles WHERE id=?").bind(other).first();
+     if(!target)return json({error:"Friend code not found"},404);
+     const existing=await db.prepare("SELECT status FROM friendships WHERE profile_a=? AND profile_b=?").bind(left,right).first();
+     if(existing)return json({error:"A friendship or request already exists"},409);
+     const cutoff=new Date(Date.now()-86400000).toISOString(),now=new Date().toISOString();
+     const rate=await db.prepare("INSERT INTO friend_request_events(profile_id,created) SELECT ?,? WHERE (SELECT COUNT(*) FROM friend_request_events WHERE profile_id=? AND created>=?)<10").bind(p.id,now,p.id,cutoff).run();
+     if(!rate.meta.changes)return json({error:"Daily friend request limit reached"},429);
+     await db.prepare("INSERT OR IGNORE INTO friendships(profile_a,profile_b,requested_by,status,created) VALUES(?,?,?,'pending',?)").bind(left,right,p.id,now).run();
+   }else if(action==="accept"){
+     const result=await db.prepare("UPDATE friendships SET status='accepted' WHERE profile_a=? AND profile_b=? AND requested_by=? AND status='pending'").bind(left,right,other).run();
+     if(!result.meta.changes)return json({error:"No incoming request to accept"},404);
+   }else{
+     await db.prepare("DELETE FROM friendships WHERE profile_a=? AND profile_b=?").bind(left,right).run();
+   }
+   return json({ok:true});
+ }
+
  if(request.method==="POST"&&route==="suggestions"){
    const b=await request.json(),title=typeof b.title==="string"?b.title.trim():"";
    if(!title||title.length>100||/[\u0000-\u001f\u007f]/.test(title))return json({error:"Enter a game title of 1–100 characters."},400);
