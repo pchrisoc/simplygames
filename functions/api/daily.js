@@ -1,0 +1,12 @@
+// Daily boundaries are server-authoritative and DST-aware.
+export const resetZones={krillocity:"UTC",noillirk:"UTC",krillion:"America/New_York",jinxed:"America/New_York",farflung:"America/Los_Angeles"};
+const dateKey=(ms,zone)=>new Intl.DateTimeFormat("en-CA",{timeZone:zone,year:"numeric",month:"2-digit",day:"2-digit"}).format(ms);
+export function dailyCycle(game,now=Date.now()){
+ const zone=resetZones[game]||"UTC",day=dateKey(now,zone);
+ // Binary search the boundaries of the civil day, including DST transitions.
+ let lo=now-36*3600000,hi=now;
+ while(hi-lo>1){const mid=Math.floor((lo+hi)/2);if(dateKey(mid,zone)===day)hi=mid;else lo=mid}
+ const start=hi;lo=now;hi=now+36*3600000;
+ while(hi-lo>1){const mid=Math.floor((lo+hi)/2);if(dateKey(mid,zone)===day)lo=mid;else hi=mid}
+ return {zone,day,start:new Date(start).toISOString(),next:new Date(hi).toISOString()};
+}
