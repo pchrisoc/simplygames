@@ -49,13 +49,13 @@
     "mode": "link",
     "url": "https://farflung.game/",
     "favicon": "https://farflung.game/favicon.ico",
-    "launchMode": "external",
     "iconCandidates": [
       "https://farflung.game/apple-touch-icon.png",
       "https://farflung.game/assets/farflung-mark-16-VYWgBJz3.svg",
       "https://farflung.game/share.png",
       "https://farflung.game/favicon.ico"
-    ]
+    ],
+    "fallbackTarget": "_self"
   },
   {
     "id": "jinxed",
