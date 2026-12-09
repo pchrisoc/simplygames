@@ -18,14 +18,15 @@
       "https://farflung.game/favicon.ico"
     ],
     "launchMode": "external",
-    "resetZone": "America/Los_Angeles"
+    "resetZone": "America/Los_Angeles",
+    "scorePolicy": "daily",
+    "scoreMode": "daily-challenge"
   },
   {
     "id": "jinxed",
     "title": "Jinxed",
     "description": "Give rare answers and avoid matching your friends.",
     "tags": [
-      "Daily",
       "Multiplayer",
       "Trivia"
     ],
@@ -40,7 +41,8 @@
       "https://jinxed.party/og.png",
       "https://jinxed.party/favicon.ico"
     ],
-    "resetZone": "America/New_York"
+    "scorePolicy": "repeatable",
+    "scoreMode": "party"
   },
   {
     "id": "krillion",
@@ -58,7 +60,9 @@
     "iconCandidates": [
       "https://krillion.io/tiers/krillion.png"
     ],
-    "resetZone": "America/New_York"
+    "resetZone": "America/New_York",
+    "scorePolicy": "daily",
+    "scoreMode": "daily-challenge"
   },
   {
     "id": "krillocity",
@@ -78,7 +82,9 @@
       "https://playdaily.org/favicon.ico?favicon.3f9pv84jv4h6n.ico",
       "https://playdaily.org/favicon.ico"
     ],
-    "resetZone": "UTC"
+    "resetZone": "UTC",
+    "scorePolicy": "daily",
+    "scoreMode": "daily-challenge"
   },
   {
     "id": "noillirk",
@@ -98,6 +104,8 @@
       "https://playdaily.org/favicon.ico?favicon.3f9pv84jv4h6n.ico",
       "https://playdaily.org/favicon.ico"
     ],
-    "resetZone": "UTC"
+    "resetZone": "UTC",
+    "scorePolicy": "daily",
+    "scoreMode": "daily-challenge"
   }
 ]
