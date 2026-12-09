@@ -131,6 +131,13 @@ header.shell .header-tools .filter-wrap svg{right:1px;width:13px;height:13px}
 #player .player-menu{left:0;right:auto;max-width:calc(100vw - 12px)}
 #player:fullscreen,#player:-webkit-full-screen{width:100%;height:100%;max-width:none;max-height:none}
 @media(max-width:520px){#player .player-toolbar #playing{max-width:78px;padding:0 4px}#player .player-toolbar .iconbtn{width:32px;height:34px}#player .player-toolbar #playerDrag{width:24px}}
+
+#player.focus-screen{position:fixed;inset:0;width:100vw;height:100dvh;max-width:none;max-height:none}
+#player.focus-screen #playerLayout{overflow:hidden;display:flex;flex-direction:row;align-items:stretch}
+#player.focus-screen #playerLayout>.playfield{flex:1 1 100%;height:100%;max-width:none;min-width:0;min-height:0}
+#player.focus-screen #playerLayout>.community-panel{display:none}
+#player.focus-screen iframe{width:100%;height:100%;flex:1 1 100%}
+#player.focus-screen .embed-fallback{display:none}
 </style></head><body>
 <header class="shell"><div class="bar"><a class="brand" href="./" id="brand"><svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 8h12c4 0 6 3 7 7l1.4 7c.7 3-2.5 4.7-4.7 2.6L21 20H11l-4.7 4.6C4.1 26.7.9 25 1.6 22L3 15c1-4 3-7 7-7Z"/><path d="M8 14h7m-3.5-3.5v7"/><circle cx="22" cy="13" r=".8"/><circle cx="25" cy="16" r=".8"/></svg><span class="brand-wordmark">SimplyGames</span></a><div class="header-tools"><button id="suggestGame" class="suggest-link" aria-label="Suggest a game" title="Suggest a game" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg><span>Suggest a game</span></button><div class="filter-wrap" title="Filter library"><select id="filterMode" aria-label="Filter games"></select></div><button id="openSearch" class="iconbtn" aria-label="Search games" title="Search games"></button><button id="account" class="iconbtn avatar" aria-label="Profile" title="Profile"></button></div></div></header>
 <div class="app-layout" id="appLayout"><aside id="leaderPanel" class="community-panel leader-panel" aria-label="Leaderboards"><div class="panel-heading"><h2 id="rankHeading">Leaderboard</h2><button class="panel-close iconbtn" id="hideLeader" aria-label="Hide leaderboard during gameplay">×</button></div><div id="rankControls" class="rank-controls"></div><div id="rankList" class="panel-scroll"><p class="note">Loading…</p></div><p id="rankNote" class="note"></p></aside><main class="shell"><section id="library" aria-label="Game library"><div id="games" class="grid" aria-live="polite"></div></section></main><aside id="communityPanel" class="community-panel community-right" aria-label="Friends and chat"><section class="friends-section" aria-label="Friends"><div class="panel-heading"><h2>Friends</h2><button class="panel-close iconbtn" id="hideCommunity" aria-label="Hide friends and chat during gameplay">×</button></div><div id="friendControls" class="friend-controls"></div><div id="friendList" class="friend-list panel-scroll"><p class="note">Loading…</p></div></section><section class="chat-section" aria-label="Community chat"><div class="panel-heading"><h2>Chat</h2></div><div id="chatFeed" class="socialfeed panel-scroll" aria-label="Chat messages"></div><div id="chatComposer"></div><p id="chatNote" class="note" role="status"></p></section></aside></div>
@@ -194,10 +201,10 @@ $('brand').setAttribute('aria-label','SimplyGames — return to library');$('bra
 let activeGame=null,activeFrame=null,embedEvents=new Set(),playerEpoch=0,toolbarTimer;
 $('search').addEventListener('input',drawSearch);
 $('close').onclick=()=>$('player').close();
-$('player').addEventListener('close',()=>{restorePanels();clearTimeout(toolbarTimer);playerEpoch++;clearInterval(timer);activeGame=null;activeFrame=null;$('playerExternal')?.remove();$('playfield').replaceChildren();$('player').classList.remove('embedded');if(fullscreenElement()===$('player'))exitGameFullscreen().catch(()=>{})});
+$('player').addEventListener('close',()=>{restorePanels();clearTimeout(toolbarTimer);playerEpoch++;clearInterval(timer);activeGame=null;activeFrame=null;$('playerExternal')?.remove();$('playfield').replaceChildren();$('player').classList.remove('embedded');if(fullscreenElement()||$('player').classList.contains('focus-screen'))exitGameFullscreen().catch(()=>{})});
 const fullscreenElement=()=>document.fullscreenElement||document.webkitFullscreenElement;
-async function exitGameFullscreen(){const exit=document.exitFullscreen||document.webkitExitFullscreen;if(fullscreenElement()&&exit)await exit.call(document)}
-$('playerFull').onclick=async()=>{const p=$('player');try{if(fullscreenElement()){await exitGameFullscreen();return}const enter=p.requestFullscreen||p.webkitRequestFullscreen;if(enter){await enter.call(p);return}}catch{}showToast('Game fills the available screen. This browser does not support immersive fullscreen.')};
+async function exitGameFullscreen(){ $('player').classList.remove('focus-screen');const exit=document.exitFullscreen||document.webkitExitFullscreen;if(fullscreenElement()&&exit)await exit.call(document);syncFullscreen()}
+$('playerFull').onclick=async()=>{const p=$('player'),root=document.documentElement;if(fullscreenElement()||p.classList.contains('focus-screen')){try{await exitGameFullscreen()}catch{syncFullscreen()}return}p.classList.add('focus-screen');restorePanels();syncFullscreen();try{const enter=root.requestFullscreen||root.webkitRequestFullscreen;if(enter&&(document.fullscreenEnabled!==false||root.webkitRequestFullscreen)){await enter.call(root);syncFullscreen();return}}catch{}syncFullscreen()};
 $('playerTrophy').onclick=()=>{if(activeGame){hidePlayerMenu();manualScore(activeGame)}};
 let toolbarDrag=null;
 function placeToolbar(x,y){const t=$('playerToolbar'),p=$('player'),bounds=p.getBoundingClientRect();t.style.left=Math.max(4,Math.min(Math.max(4,bounds.width-t.offsetWidth-4),x))+'px';t.style.top=Math.max(4,Math.min(Math.max(4,bounds.height-t.offsetHeight-4),y))+'px'}
@@ -209,8 +216,9 @@ function stopToolbarDrag(e){if(toolbarDrag?.id!==e.pointerId)return;toolbarDrag=
 grip.addEventListener('pointerup',stopToolbarDrag);grip.addEventListener('pointercancel',stopToolbarDrag);grip.addEventListener('lostpointercapture',stopToolbarDrag);
 grip.addEventListener('keydown',e=>{const offsets={ArrowLeft:[-16,0],ArrowRight:[16,0],ArrowUp:[0,-16],ArrowDown:[0,16]};if(!offsets[e.key])return;e.preventDefault();const t=$('playerToolbar');placeToolbar(t.offsetLeft+offsets[e.key][0],t.offsetTop+offsets[e.key][1])});
 window.addEventListener('resize',clampToolbar);window.visualViewport?.addEventListener('resize',clampToolbar);
-function syncFullscreen(){const on=!!fullscreenElement();$('playerFull').setAttribute('aria-label',on?'Exit full screen':'Full screen');$('playerFull').title=on?'Exit full screen':'Full screen';clampToolbar()}
-document.addEventListener('fullscreenchange',syncFullscreen);document.addEventListener('webkitfullscreenchange',syncFullscreen);
+function syncFullscreen(){const on=!!fullscreenElement()||$('player').classList.contains('focus-screen');$('playerFull').setAttribute('aria-label',on?'Exit full screen':'Full screen');$('playerFull').title=on?'Exit full screen':'Full screen';clampToolbar()}
+function fullscreenChanged(){if(!fullscreenElement())$('player').classList.remove('focus-screen');syncFullscreen()}
+document.addEventListener('fullscreenchange',fullscreenChanged);document.addEventListener('webkitfullscreenchange',fullscreenChanged);
 $('playerRanks').onclick=()=>{if(activeGame){hidePlayerMenu();openRanks(activeGame.id)}};
 $('playerChat').onclick=()=>{if(activeGame){hidePlayerMenu();openChat()}};
 $('playerShare').onclick=()=>{if(activeGame){hidePlayerMenu();shareBest(activeGame)}};
