@@ -1,3 +1,4 @@
+import {generateRegistrationOptions,verifyRegistrationResponse,generateAuthenticationOptions,verifyAuthenticationResponse} from '@simplewebauthn/server';
 // Cloudflare Pages Function. Bind a D1 database as DB.
 const json=(data,status=200,headers={})=>new Response(JSON.stringify(data),{status,headers:{"Content-Type":"application/json; charset=utf-8","Cache-Control":"no-store",...headers}});
 const token=()=>Array.from(crypto.getRandomValues(new Uint8Array(32)),v=>v.toString(16).padStart(2,"0")).join("");
@@ -5,7 +6,75 @@ const hash=async s=>Array.from(new Uint8Array(await crypto.subtle.digest("SHA-25
 const cookie=s=>"__Host-sg="+s+"; Path=/; Secure; HttpOnly; SameSite=Lax; Max-Age=2592000";
 const getKey=r=>r.headers.get("Cookie")?.match(/(?:^|;\s*)__Host-sg=([a-f0-9]{64})(?:;|$)/)?.[1];
 const validKey=k=>typeof k==="string"&&/^[a-f0-9]{64}$/.test(k);
-async function profile(db,key){return validKey(key)?db.prepare("SELECT id,name FROM profiles WHERE key_hash=?").bind(await hash(key)).first():null}
+async function legacyProfile(db,key){return validKey(key)?db.prepare("SELECT id,name FROM profiles WHERE key_hash=?").bind(await hash(key)).first():null}
+async function profile(db,key){
+ if(!validKey(key))return null;
+ const legacy=await legacyProfile(db,key);if(legacy)return legacy;
+ try{return await db.prepare("SELECT p.id,p.name FROM auth_sessions s JOIN profiles p ON p.id=s.profile_id WHERE s.token_hash=? AND s.expires>?").bind(await hash(key),Date.now()).first()}catch{return null}
+}
+const rpID="games.simplyhost.org",rpOrigin="https://games.simplyhost.org";
+const encode=b=>btoa(String.fromCharCode(...b)).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,"");
+const decode=s=>Uint8Array.from(atob(s.replace(/-/g,"+").replace(/_/g,"/").padEnd(Math.ceil(s.length/4)*4,"=")),c=>c.charCodeAt(0));
+const flowCookie=k=>"__Host-sg-flow="+k+"; Path=/; Secure; HttpOnly; SameSite=Strict; Max-Age=300";
+const getFlow=r=>r.headers.get("Cookie")?.match(/(?:^|;\s*)__Host-sg-flow=([a-f0-9]{64})(?:;|$)/)?.[1];
+async function newFlow(db,kind,challenge,id=null,name=null){
+ const k=token();await db.batch([db.prepare("DELETE FROM webauthn_flows WHERE expires<=?").bind(Date.now()),db.prepare("INSERT INTO webauthn_flows(flow_hash,kind,challenge,profile_id,name,expires) VALUES(?,?,?,?,?,?)").bind(await hash(k),kind,challenge,id,name,Date.now()+300000)]);return k
+}
+async function takeFlow(db,request,kind){
+ const k=getFlow(request);if(!validKey(k))return null;
+ return db.prepare("DELETE FROM webauthn_flows WHERE flow_hash=? AND kind=? AND expires>? RETURNING kind,challenge,profile_id,name").bind(await hash(k),kind,Date.now()).first()
+}
+async function sessionStatement(db,id,k){return db.prepare("INSERT INTO auth_sessions(token_hash,profile_id,expires) VALUES(?,?,?)").bind(await hash(k),id,Date.now()+2592000000)}
+function transports(value){return Array.isArray(value)?value.filter(x=>["usb","nfc","ble","internal","hybrid","smart-card"].includes(x)):[]}
+async function passkeyRoute(db,request,route){
+ if(new URL(request.url).origin!==rpOrigin)return json({error:"Passkeys are available at "+rpOrigin},400);
+ if(request.method!=="POST")return json({error:"Method not allowed"},405);
+ const b=await request.json();
+ if(route==="passkey/register-options"){
+   const enroll=b.enroll===true,p=await profile(db,getKey(request));
+   if(enroll&&!p)return json({error:"Sign in before adding a passkey"},401);
+   if(!enroll&&p)return json({error:"Use Add passkey for your existing profile"},409);
+   const name=enroll?p.name:typeof b.name==="string"?b.name.trim():"";
+   if(!name||name.length>40)return json({error:"Enter a display name of 1–40 characters"},400);
+   const id=enroll?p.id:crypto.randomUUID();
+   const old=enroll?(await db.prepare("SELECT credential_id,transports FROM passkeys WHERE profile_id=?").bind(id).all()).results:[];
+   if(old.length>=10)return json({error:"Maximum of ten passkeys per profile"},400);
+   const options=await generateRegistrationOptions({rpName:"SimplyGames",rpID,userID:new TextEncoder().encode(id),userName:name,userDisplayName:name,attestationType:"none",timeout:60000,excludeCredentials:old.map(x=>({id:x.credential_id,transports:JSON.parse(x.transports)})),authenticatorSelection:{residentKey:"required",userVerification:"required"},supportedAlgorithmIDs:[-7,-257]});
+   const flow=await newFlow(db,enroll?"enroll":"create",options.challenge,id,name);return json({options},200,{"Set-Cookie":flowCookie(flow)});
+ }
+ if(route==="passkey/register"){
+   const enroll=b.enroll===true,p=await profile(db,getKey(request)),flow=await takeFlow(db,request,enroll?"enroll":"create");
+   if(!flow||enroll&&p?.id!==flow.profile_id||!enroll&&p)return json({error:"Passkey registration expired. Try again."},400);
+   let result;try{result=await verifyRegistrationResponse({response:b.response,expectedChallenge:flow.challenge,expectedOrigin:rpOrigin,expectedRPID:rpID,requireUserVerification:true})}catch{return json({error:"Passkey registration could not be verified"},400)}
+   if(!result.verified||!result.registrationInfo)return json({error:"Passkey registration failed"},400);
+   const c=result.registrationInfo.credential,id=flow.profile_id,now=new Date().toISOString(),k=token(),recovery=enroll?null:token();
+   const inserts=[];
+   if(!enroll)inserts.push(db.prepare("INSERT INTO profiles(id,name,key_hash) VALUES(?,?,?)").bind(id,flow.name,await hash(recovery)));
+   inserts.push(db.prepare("INSERT INTO passkeys(credential_id,profile_id,public_key,counter,transports,created) VALUES(?,?,?,?,?,?)").bind(c.id,id,encode(c.publicKey),c.counter,JSON.stringify(transports(c.transports)),now));
+   if(!enroll)inserts.push(await sessionStatement(db,id,k));
+   await db.batch(inserts);
+   const data={profile:{id,name:flow.name},...await state(db,id)};
+   if(recovery)data.recoveryKey=recovery;
+   return json(data,enroll?200:201,enroll?{}:{"Set-Cookie":cookie(k)});
+ }
+ if(route==="passkey/login-options"){
+   const options=await generateAuthenticationOptions({rpID,userVerification:"required",timeout:60000,allowCredentials:[]});
+   const flow=await newFlow(db,"login",options.challenge);return json({options},200,{"Set-Cookie":flowCookie(flow)});
+ }
+ if(route==="passkey/login"){
+   const flow=await takeFlow(db,request,"login");if(!flow)return json({error:"Passkey request expired. Try again."},400);
+   const response=b.response;if(typeof response?.id!=="string"||response.id.length>2048)return json({error:"Invalid passkey"},400);
+   const row=await db.prepare("SELECT k.*,p.name FROM passkeys k JOIN profiles p ON p.id=k.profile_id WHERE credential_id=?").bind(response.id).first();
+   if(!row)return json({error:"Passkey not registered"},401);
+   if(response.response?.userHandle!==encode(new TextEncoder().encode(row.profile_id)))return json({error:"Passkey account does not match"},401);
+   let result;try{result=await verifyAuthenticationResponse({response,expectedChallenge:flow.challenge,expectedOrigin:rpOrigin,expectedRPID:rpID,credential:{id:row.credential_id,publicKey:decode(row.public_key),counter:row.counter,transports:JSON.parse(row.transports)},requireUserVerification:true})}catch{return json({error:"Passkey could not be verified"},401)}
+   if(!result.verified)return json({error:"Passkey sign-in failed"},401);
+   const updated=await db.prepare("UPDATE passkeys SET counter=? WHERE credential_id=? AND counter=?").bind(result.authenticationInfo.newCounter,row.credential_id,row.counter).run();if(!updated.meta.changes)return json({error:"Concurrent sign-in. Try again."},409);
+   const k=token();await db.batch([db.prepare("DELETE FROM auth_sessions WHERE expires<=?").bind(Date.now()),await sessionStatement(db,row.profile_id,k)]);
+   return json({profile:{id:row.profile_id,name:row.name},...await state(db,row.profile_id)},200,{"Set-Cookie":cookie(k)});
+ }
+ return json({error:"Not found"},404)
+}
 async function state(db,id){const scores=await db.prepare("SELECT game,best,played,updated FROM scores WHERE profile_id=? ORDER BY updated DESC").bind(id).all();return {scores:scores.results}}
 export async function onRequest({request,env,params}){
  try{
@@ -13,6 +82,7 @@ export async function onRequest({request,env,params}){
  const route=Array.isArray(params.path)?params.path.join("/"):params.path||"";
  if(request.method==="POST"&&request.headers.get("Origin")!==new URL(request.url).origin)return json({error:"Invalid origin"},403);
  if(request.method==="POST"&&!(request.headers.get("Content-Type")||"").startsWith("application/json"))return json({error:"JSON required"},415);
+ if(route.startsWith("passkey/"))return await passkeyRoute(db,request,route);
  if(request.method==="POST"&&route==="create"){
    const body=await request.json(),name=typeof body.name==="string"?body.name.trim():"";
    if(!name||name.length>40)return json({error:"Name must be 1–40 characters"},400);
@@ -21,11 +91,11 @@ export async function onRequest({request,env,params}){
    return json({profile:{id,name},key,scores:[]},201,{"Set-Cookie":cookie(key)});
  }
  if(request.method==="POST"&&route==="login"){
-   const {key}=await request.json(),p=await profile(db,key);
+   const {key}=await request.json(),p=await legacyProfile(db,key);
    if(!p)return json({error:"Invalid sign-in key"},401);
    return json({profile:p,...await state(db,p.id)},200,{"Set-Cookie":cookie(key)});
  }
- if(request.method==="POST"&&route==="logout")return json({ok:true},200,{"Set-Cookie":"__Host-sg=; Path=/; Secure; HttpOnly; SameSite=Lax; Max-Age=0"});
+ if(request.method==="POST"&&route==="logout"){const k=getKey(request);if(validKey(k)){try{await db.prepare("DELETE FROM auth_sessions WHERE token_hash=?").bind(await hash(k)).run()}catch{}}return json({ok:true},200,{"Set-Cookie":"__Host-sg=; Path=/; Secure; HttpOnly; SameSite=Lax; Max-Age=0"});}
  // Public curation feed: no account identifiers or private profile information.
  if(request.method==="GET"&&route==="suggestion-feed"){
    const u=new URL(request.url),after=Number(u.searchParams.get("after")||0);
