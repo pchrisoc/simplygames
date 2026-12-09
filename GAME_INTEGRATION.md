@@ -65,10 +65,35 @@ The current app stores one score stream per catalog ID. Mixed-mode games above a
 - [ ] Score contract completed, including metric, direction, reset and repeatability; unsupported modes excluded from rankings.
 - [ ] Catalog and server policies agree; guest and signed-in UI consistent.
 - [ ] Verified official artwork renders; discovery works for future entries without hardcoded icon registry.
-- [ ] Correct launch mode, external score success returns home, retry behavior works.
+- [ ] Correct launch mode, every accepted score returns home, retry behavior works.
 - [ ] Automated tests cover daily duplicate rejection, repeatable submissions, event idempotence, timezone boundaries (including DST), correct Today filtering, and unchanged auth/social functions.
 - [ ] Responsive layout, alphabetical order, existing catalog and data preserved.
 - [ ] CI passes and production deployment verified where accessible. Document any unavailable checks.
 - [ ] Suggestion issue closed only after verified integration or documented definitive rejection.
 
 If evidence is insufficient, do not add the game or silently assume rules. Record what is missing and revisit later.
+
+
+## 7. Requested catalog expansion (2026-12-09)
+
+The owner explicitly requested these official links while full verification is pending. Treat provisional entries as a review queue, not verified embed integrations. Do not copy publisher assets or bypass browser frame policy. The current environment could inspect public publisher pages but could not verify live iframe headers, rendering, advertisements, or mobile behavior. External links are the safe fallback. Third-party sites may display advertising; SimplyGames itself does not add ads.
+
+| Title | Evidence / official link | Ranked score status |
+|---|---|---|
+| Cosmillion | https://cosmillion.com/how-to-play and https://cosmillion.com/reverse-family-feud | Daily Launch, Eastern midnight, 0–700 points, higher wins |
+| Outlier Duel | https://outlierduel.com/daily/ and https://outlierduel.com/scoring/ | Daily set UTC, 0–500 points, higher wins; one ranked entry is SimplyGames' convention |
+| Travle | https://travle.earth/extra_info | Play-only pending lower-is-better, failure and hints rules |
+| Globle | https://globle-game.com/ | Play-only pending lower-is-better and reset verification |
+| GeoGrid | https://www.geogridgame.com/faq | Play-only pending decimal/lower-is-better support; publisher explicitly has ads |
+| FoodGuessr | https://www.foodguessr.com/ | Play-only pending selection of comparable daily mode and score contract |
+| Metazooa | https://metazooa.com/instructions | Play-only pending guess count, hint cost, failure/reset rules |
+| Dialed | https://dialed.gg/ and https://apps.apple.com/us/app/dialed-gg-memory-games/id6791223596 | Play-only pending decimal scores, distinct modes and reset; direct web inspection unavailable |
+| BombParty | https://jklm.fun/faq/ | Play-only; repeatable multiplayer and no verified comparable score metric |
+| Skribbl.io | https://skribbl.io/ | Play-only; repeatable room-specific points need comparable settings |
+| Rare Five | https://dailyguessgames.com/about | Play-only pending precise scoring and reset verification |
+| Higher/Lower · Podium | https://higher.stoop.games/ | Play-only; Podium is a mode of Higher/Lower, not a separate publisher title |
+| Palette | https://palette.stoop.games/ and https://stoop.games/ | Play-only pending exact daily score contract |
+
+Review each provisional entry for permitted iframe integration, official artwork rendering, ad behavior, mobile usability and safe score contracts before promoting it. Entries with scorePolicy none must not offer score submission, rank previews, or score sharing. Add server validation when enabling ranking. Existing catalog entries remain unchanged. Prioritize these checks before adding more titles; discover related daily trivia, geography, estimation, visual memory, and multiplayer games continuously, not generic filler. Do not re-add removed titles.
+
+Every successful manual or supported automatic submission returns immediately to the home library, whether launched from an embedded or external game. Failed saves leave the score form open for retry. Auto-ranking must not post to chat.
