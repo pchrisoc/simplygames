@@ -139,7 +139,7 @@ $('suggestGame').onclick=openSuggestions;
 $('suggestForm').onsubmit=async e=>{e.preventDefault();if(!currentProfile){$('suggestStatus').textContent='Sign in to submit a game.';return}const b=e.currentTarget.querySelector('button[type=submit]');b.disabled=true;try{await api('suggestions',{title:$('suggestTitle').value,url:$('suggestUrl').value});$('suggestForm').reset();$('suggestStatus').textContent='Suggestion received for review.';await loadMySuggestions()}catch(err){$('suggestStatus').textContent=err.message}finally{b.disabled=false}};
 
 function localDay(game){const zone=games.find(g=>g.id===game)?.resetZone||'UTC';return new Intl.DateTimeFormat('en-CA',{timeZone:zone,year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date())}
-function localSubmitted(game){return read('sg-daily-'+game,null)===localDay(game)}
+function localSubmitted(game){return games.find(g=>g.id===game)?.scorePolicy!=='repeatable'&&read('sg-daily-'+game,null)===localDay(game)}
 function resetText(value){return value?' Next reset: '+new Date(value).toLocaleString([],{month:'short',day:'numeric',hour:'numeric',minute:'2-digit'})+'.':''}
 async function saveScore(game,score,source='unknown'){
  if(!currentProfile){if(localSubmitted(game))throw Error('You already submitted a score for this daily game.');saveLocal(game,score);store('sg-daily-'+game,localDay(game));return 'Saved on this device.'}
@@ -154,10 +154,10 @@ window.addEventListener('online',flushScores);
 let scoreTarget=null,scoreDialogSeq=0;async function manualScore(g){
  scoreTarget=g;const seq=++scoreDialogSeq;hidePlayerMenu();const input=$('playerScoreValue'),submit=$('playerScore').querySelector('[type=submit]'),status=$('playerStatus');
  input.value='';input.disabled=submit.disabled=true;status.textContent='Checking daily score…';if(!$('scoreDialog').open)$('scoreDialog').showModal();
- try{const d=currentProfile?await api('score-status?game='+encodeURIComponent(g.id)):{submitted:localSubmitted(g.id)};
+ try{const d=currentProfile?await api('score-status?game='+encodeURIComponent(g.id)):{submitted:localSubmitted(g.id),dailyLimited:g.scorePolicy!=='repeatable'};
  if(seq!==scoreDialogSeq||!$('scoreDialog').open)return;
  if(d.submitted){status.textContent='Score already submitted for this daily game.'+resetText(d.resetAt);if(d.score!==null&&d.score!==undefined)status.textContent+=' Your score: '+d.score+'.';return}
- input.disabled=submit.disabled=false;status.textContent='One score per daily reset.'+resetText(d.resetAt);input.focus()
+ input.disabled=submit.disabled=false;status.textContent=d.dailyLimited===false?'Submit a result after each completed game.':'One score per daily reset.'+resetText(d.resetAt);input.focus()
  }catch(e){if(seq===scoreDialogSeq&&$('scoreDialog').open)status.textContent=e.message||'Unable to check daily score. Reopen to retry.'}
 }
 $('scoreDialog').addEventListener('close',()=>{scoreDialogSeq++});
