@@ -5,3 +5,9 @@ CREATE TRIGGER IF NOT EXISTS score_event_added AFTER INSERT ON score_events BEGI
   INSERT INTO scores(profile_id,game,best,played,updated) VALUES(NEW.profile_id,NEW.game,NEW.score,1,NEW.created)
   ON CONFLICT(profile_id,game) DO UPDATE SET best=MAX(best,excluded.best),played=played+1,updated=excluded.updated;
 END;
+
+CREATE TABLE IF NOT EXISTS social_messages(id INTEGER PRIMARY KEY AUTOINCREMENT, profile_id TEXT NOT NULL REFERENCES profiles(id), room TEXT NOT NULL, body TEXT NOT NULL DEFAULT '', game TEXT, score INTEGER, created TEXT NOT NULL);
+CREATE INDEX IF NOT EXISTS social_room_id ON social_messages(room,id DESC);
+CREATE INDEX IF NOT EXISTS social_sender_time ON social_messages(profile_id,created);
+CREATE TABLE IF NOT EXISTS shared_bests(profile_id TEXT NOT NULL REFERENCES profiles(id),game TEXT NOT NULL,best INTEGER NOT NULL,updated TEXT NOT NULL,PRIMARY KEY(profile_id,game));
+CREATE INDEX IF NOT EXISTS shared_rank ON shared_bests(game,best DESC,updated);
