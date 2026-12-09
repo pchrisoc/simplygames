@@ -8,10 +8,10 @@
       "Multiplayer",
       "Trivia"
     ],
-    "icon": "🦐",
     "color": "#305c83",
     "mode": "link",
-    "url": "https://playdaily.org/krillocity"
+    "url": "https://playdaily.org/krillocity",
+    "favicon": "https://playdaily.org/favicon.ico"
   },
   {
     "id": "noillirk",
@@ -22,10 +22,10 @@
       "Multiplayer",
       "Trivia"
     ],
-    "icon": "🫧",
     "color": "#6c568c",
     "mode": "link",
-    "url": "https://playdaily.org/noillirk"
+    "url": "https://playdaily.org/noillirk",
+    "favicon": "https://playdaily.org/favicon.ico"
   },
   {
     "id": "farflung",
@@ -35,10 +35,11 @@
       "Daily",
       "Geography"
     ],
-    "icon": "🌍",
     "color": "#356e67",
     "mode": "link",
-    "url": "https://farflung.game/"
+    "url": "https://farflung.game/",
+    "favicon": "https://farflung.game/favicon.ico",
+    "launchMode": "external"
   },
   {
     "id": "jinxed",
@@ -49,10 +50,10 @@
       "Multiplayer",
       "Trivia"
     ],
-    "icon": "🔮",
     "color": "#835467",
     "mode": "link",
-    "url": "https://jinxed.party/"
+    "url": "https://jinxed.party/",
+    "favicon": "https://jinxed.party/favicon.ico"
   },
   {
     "id": "crowdline",
