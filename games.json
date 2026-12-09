@@ -1,43 +1,5 @@
 [
   {
-    "id": "krillocity",
-    "title": "Krillocity",
-    "description": "Race rivals to name valid answers before they do.",
-    "tags": [
-      "Daily",
-      "Multiplayer",
-      "Trivia"
-    ],
-    "color": "#305c83",
-    "mode": "link",
-    "url": "https://playdaily.org/krillocity",
-    "favicon": "https://playdaily.org/favicon.ico",
-    "iconCandidates": [
-      "https://playdaily.org/krillocity-opengraph.jpg?v=2026-12-04",
-      "https://playdaily.org/favicon.ico?favicon.3f9pv84jv4h6n.ico",
-      "https://playdaily.org/favicon.ico"
-    ]
-  },
-  {
-    "id": "noillirk",
-    "title": "Noillirk",
-    "description": "Guess the answers most people will give.",
-    "tags": [
-      "Daily",
-      "Multiplayer",
-      "Trivia"
-    ],
-    "color": "#6c568c",
-    "mode": "link",
-    "url": "https://playdaily.org/noillirk",
-    "favicon": "https://playdaily.org/favicon.ico",
-    "iconCandidates": [
-      "https://playdaily.org/noillirk-opengraph.jpg?v=2026-12-04",
-      "https://playdaily.org/favicon.ico?favicon.3f9pv84jv4h6n.ico",
-      "https://playdaily.org/favicon.ico"
-    ]
-  },
-  {
     "id": "farflung",
     "title": "Farflung",
     "description": "Find unusual answers to geography prompts on a world map.",
@@ -79,26 +41,55 @@
     ]
   },
   {
-    "id": "crowdline",
-    "title": "Crowdline",
-    "description": "Guess popular answers in a five-round practice challenge.",
+    "id": "krillion",
+    "title": "Krillion",
+    "description": "Give rare answers to seven daily trivia prompts to dive deeper.",
     "tags": [
       "Daily",
       "Trivia"
     ],
-    "icon": "✦",
-    "color": "#776334",
-    "mode": "native"
+    "color": "#305c83",
+    "mode": "link",
+    "url": "https://krillion.io/",
+    "launchMode": "external",
+    "addedAt": "2026-12-09"
   },
   {
-    "id": "quickfire",
-    "title": "Quickfire",
-    "description": "Name as many valid answers as you can in 30 seconds.",
+    "id": "krillocity",
+    "title": "Krillocity",
+    "description": "Race rivals to name valid answers before they do.",
     "tags": [
+      "Daily",
+      "Multiplayer",
       "Trivia"
     ],
-    "icon": "⚡",
-    "color": "#985e35",
-    "mode": "native"
+    "color": "#305c83",
+    "mode": "link",
+    "url": "https://playdaily.org/krillocity",
+    "favicon": "https://playdaily.org/favicon.ico",
+    "iconCandidates": [
+      "https://playdaily.org/krillocity-opengraph.jpg?v=2026-12-04",
+      "https://playdaily.org/favicon.ico?favicon.3f9pv84jv4h6n.ico",
+      "https://playdaily.org/favicon.ico"
+    ]
+  },
+  {
+    "id": "noillirk",
+    "title": "Noillirk",
+    "description": "Guess the answers most people will give.",
+    "tags": [
+      "Daily",
+      "Multiplayer",
+      "Trivia"
+    ],
+    "color": "#6c568c",
+    "mode": "link",
+    "url": "https://playdaily.org/noillirk",
+    "favicon": "https://playdaily.org/favicon.ico",
+    "iconCandidates": [
+      "https://playdaily.org/noillirk-opengraph.jpg?v=2026-12-04",
+      "https://playdaily.org/favicon.ico?favicon.3f9pv84jv4h6n.ico",
+      "https://playdaily.org/favicon.ico"
+    ]
   }
 ]
