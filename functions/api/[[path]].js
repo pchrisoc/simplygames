@@ -163,8 +163,7 @@ export async function onRequest({request,env,params}){
  }
 
  if(request.method==="GET"&&route==="chat"){
-   const room=url.searchParams.get("room")||"general";if(!validRoom(room))return json({error:"Invalid room"},400);
-   const rows=await db.prepare("SELECT m.id,COALESCE(u.username,p.name) AS name,m.body,m.game,m.score,m.created,m.profile_id=? AS mine FROM social_messages m JOIN profiles p ON p.id=m.profile_id LEFT JOIN profile_usernames u ON u.profile_id=p.id WHERE m.room=? ORDER BY m.id DESC LIMIT 60").bind(p.id,room).all();
+   const rows=await db.prepare("SELECT m.id,COALESCE(u.username,p.name) AS name,m.body,m.game,m.score,m.created,m.profile_id=? AS mine FROM social_messages m JOIN profiles p ON p.id=m.profile_id LEFT JOIN profile_usernames u ON u.profile_id=p.id ORDER BY m.id DESC LIMIT 60").bind(p.id).all();
    return json({messages:rows.results.reverse().map(m=>({...m,source:m.game?(nativeGames.has(m.game)?"Native · unverified":"External · self-reported"):null}))});
  }
  if(request.method==="GET"&&route==="leaderboard-overview"){
@@ -197,7 +196,7 @@ export async function onRequest({request,env,params}){
    return json({entries:rows.results,personal:personal||null,my_rank:ranking?.place||null,source:"Community scores · unverified"});
  }
  if(request.method==="POST"&&(route==="chat"||route==="share")){
-   const b=await request.json(),room=b.room||"general";if(!validRoom(room))return json({error:"Invalid room"},400);
+   const b=await request.json(),room="general";
    const now=new Date().toISOString(),cutoff=new Date(Date.now()-10000).toISOString();
    let body="",game=null,score=null;
    if(route==="chat"){body=typeof b.body==="string"?b.body.trim():"";if(!body||body.length>500)return json({error:"Message must be 1–500 characters"},400)}
