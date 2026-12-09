@@ -1,9 +1,10 @@
 // Daily boundaries are server-authoritative and DST-aware.
-export const resetZones={cosmillion:"America/New_York","outlier-duel":"UTC",krillocity:"UTC",noillirk:"UTC",krillion:"America/New_York",farflung:"America/Los_Angeles"};
+export const resetZones={globle:"America/Los_Angeles",travle:"UTC",palette:"UTC",cosmillion:"America/New_York","outlier-duel":"UTC",krillocity:"UTC",noillirk:"UTC",krillion:"America/New_York",farflung:"America/Los_Angeles"};
 // Repeatable games have no daily submission cap; UTC is only their Today reporting boundary.
-export const repeatableGames=new Set(["jinxed"]);
-export const unrankedGames=new Set(["travle","globle","geogrid","foodguessr","metazooa","bombparty","skribbl","rare-five","podium","palette","dialed"]);
-export const scoreMaximums={cosmillion:700,"outlier-duel":500};
+export const repeatableGames=new Set(["jinxed","skribbl"]);
+export const unrankedGames=new Set(["geogrid","foodguessr","metazooa","bombparty","rare-five","podium","dialed"]);
+export const scoreMaximums={palette:10000,cosmillion:700,"outlier-duel":500};
+export const lowerWinsGames=new Set(["globle","travle"]);
 export const isDailyLimited=game=>!repeatableGames.has(game);
 const dateKey=(ms,zone)=>new Intl.DateTimeFormat("en-CA",{timeZone:zone,year:"numeric",month:"2-digit",day:"2-digit"}).format(ms);
 export function dailyCycle(game,now=Date.now()){
