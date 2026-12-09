@@ -1,21 +1,5 @@
 [
   {
-    "id": "bombparty",
-    "title": "BombParty",
-    "description": "Race to type words containing the displayed letters before time expires.",
-    "tags": [
-      "Multiplayer",
-      "Word"
-    ],
-    "url": "https://jklm.fun/",
-    "mode": "link",
-    "launchMode": "external",
-    "scorePolicy": "none",
-    "addedAt": "2026-12-09",
-    "integrationStatus": "provisional-official-link",
-    "color": "#456b80"
-  },
-  {
     "id": "cosmillion",
     "title": "Cosmillion",
     "description": "Launch a rocket higher by finding rare valid answers.",
@@ -37,23 +21,6 @@
     "scoreHelp": "Enter today's seven-prompt Daily Launch total, not Unlimited or archive results.",
     "scoreMax": 700,
     "scoreUnit": "points"
-  },
-  {
-    "id": "dialed",
-    "title": "Dialed",
-    "description": "Recreate colours from memory and compare accuracy.",
-    "tags": [
-      "Daily",
-      "Creative",
-      "Multiplayer"
-    ],
-    "url": "https://dialed.gg/",
-    "mode": "link",
-    "launchMode": "external",
-    "scorePolicy": "none",
-    "addedAt": "2026-12-09",
-    "integrationStatus": "provisional-official-link",
-    "color": "#456b80"
   },
   {
     "id": "farflung",
@@ -84,40 +51,6 @@
     "otherModes": "Practice and Learn Countries"
   },
   {
-    "id": "foodguessr",
-    "title": "FoodGuessr",
-    "description": "Identify foods and their origins in daily challenges.",
-    "tags": [
-      "Daily",
-      "Geography",
-      "Trivia"
-    ],
-    "url": "https://www.foodguessr.com/",
-    "mode": "link",
-    "launchMode": "external",
-    "scorePolicy": "none",
-    "addedAt": "2026-12-09",
-    "integrationStatus": "provisional-official-link",
-    "color": "#456b80"
-  },
-  {
-    "id": "geogrid",
-    "title": "GeoGrid",
-    "description": "Complete a geography grid with uncommon valid answers.",
-    "tags": [
-      "Daily",
-      "Geography",
-      "Trivia"
-    ],
-    "url": "https://www.geogridgame.com/",
-    "mode": "link",
-    "launchMode": "external",
-    "scorePolicy": "none",
-    "addedAt": "2026-12-09",
-    "integrationStatus": "provisional-official-link",
-    "color": "#456b80"
-  },
-  {
     "id": "globle",
     "title": "Globle",
     "description": "Find the mystery country using proximity clues.",
@@ -128,27 +61,16 @@
     "url": "https://globle-game.com/",
     "mode": "link",
     "launchMode": "external",
-    "scorePolicy": "none",
+    "scorePolicy": "daily",
     "addedAt": "2026-12-09",
     "integrationStatus": "provisional-official-link",
-    "color": "#456b80"
-  },
-  {
-    "id": "podium",
-    "title": "Higher/Lower · Podium",
-    "description": "Compare countries by real-world statistics, including the three-country Podium mode.",
-    "tags": [
-      "Daily",
-      "Geography",
-      "Trivia"
-    ],
-    "url": "https://higher.stoop.games/",
-    "mode": "link",
-    "launchMode": "external",
-    "scorePolicy": "none",
-    "addedAt": "2026-12-09",
-    "integrationStatus": "provisional-official-link",
-    "color": "#456b80"
+    "color": "#456b80",
+    "resetZone": "America/Los_Angeles",
+    "scoreDirection": "lower",
+    "scoreMin": 1,
+    "scoreLabel": "Guesses",
+    "rankedMode": "Daily country",
+    "scoreHelp": "Enter guesses from a solved daily country. Pacific midnight is the SimplyGames reporting convention."
   },
   {
     "id": "jinxed",
@@ -229,23 +151,6 @@
     "otherModes": "Public and private multiplayer races"
   },
   {
-    "id": "metazooa",
-    "title": "Metazooa",
-    "description": "Identify the mystery animal using its evolutionary relatives.",
-    "tags": [
-      "Daily",
-      "Science",
-      "Trivia"
-    ],
-    "url": "https://metazooa.com/",
-    "mode": "link",
-    "launchMode": "external",
-    "scorePolicy": "none",
-    "addedAt": "2026-12-09",
-    "integrationStatus": "provisional-official-link",
-    "color": "#456b80"
-  },
-  {
     "id": "noillirk",
     "title": "Noillirk",
     "description": "Guess the answers most people will give.",
@@ -307,26 +212,15 @@
     "url": "https://palette.stoop.games/",
     "mode": "link",
     "launchMode": "external",
-    "scorePolicy": "none",
+    "scorePolicy": "daily",
     "addedAt": "2026-12-09",
     "integrationStatus": "provisional-official-link",
-    "color": "#456b80"
-  },
-  {
-    "id": "rare-five",
-    "title": "Rare Five",
-    "description": "Find uncommon valid answers in a daily trivia challenge.",
-    "tags": [
-      "Daily",
-      "Trivia"
-    ],
-    "url": "https://dailyguessgames.com/",
-    "mode": "link",
-    "launchMode": "external",
-    "scorePolicy": "none",
-    "addedAt": "2026-12-09",
-    "integrationStatus": "provisional-official-link",
-    "color": "#456b80"
+    "color": "#456b80",
+    "resetZone": "UTC",
+    "scoreMax": 10000,
+    "scoreLabel": "Classic score (0–10,000)",
+    "rankedMode": "Classic RGB",
+    "scoreHelp": "Enter the final score from today's Classic RGB challenge, not Delta-E or another mode."
   },
   {
     "id": "skribbl",
@@ -339,10 +233,13 @@
     "url": "https://skribbl.io/",
     "mode": "link",
     "launchMode": "external",
-    "scorePolicy": "none",
+    "scorePolicy": "repeatable",
     "addedAt": "2026-12-09",
     "integrationStatus": "provisional-official-link",
-    "color": "#456b80"
+    "color": "#456b80",
+    "scoreLabel": "Final points",
+    "rankedMode": "Completed game",
+    "scoreHelp": "Enter your final points. Room settings and player counts affect comparability."
   },
   {
     "id": "travle",
@@ -355,9 +252,15 @@
     "url": "https://travle.earth/",
     "mode": "link",
     "launchMode": "external",
-    "scorePolicy": "none",
+    "scorePolicy": "daily",
     "addedAt": "2026-12-09",
     "integrationStatus": "provisional-official-link",
-    "color": "#456b80"
+    "color": "#456b80",
+    "resetZone": "UTC",
+    "scoreDirection": "lower",
+    "scoreMin": 0,
+    "scoreLabel": "Extra guesses",
+    "rankedMode": "Daily Travle",
+    "scoreHelp": "Enter the number of extra guesses shown in the completed daily result (+0 is best). Do not enter failed attempts."
   }
 ]
