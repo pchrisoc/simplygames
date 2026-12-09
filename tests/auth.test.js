@@ -48,12 +48,12 @@ function authenticator(){
    }
  };
 }
-test('passkey registration, recovery, existing account enrollment, username friends, replay protection and sign-out',async()=>{
+test('passkey registration, legacy login rejection, backup passkey enrollment, username friends, replay protection and sign-out',async()=>{
  const sqlite=new DatabaseSync(':memory:');sqlite.exec(readFileSync('schema.sql','utf8'));
  const db=fakeD1(sqlite),a=client(db),b=client(db),auth=authenticator();
  const {options}=await a('passkey/register-options',{name:'Alice',enroll:false});
  const created=await a('passkey/register',{enroll:false,response:auth.register(options)},201);
- assert.equal(created.profile.username,'Alice');assert.equal((await a('me')).profile.id,created.profile.id);
+ assert.equal(created.profile.username,'Alice');assert.equal('recoveryKey' in created,false);assert.equal((await a('me')).profile.id,created.profile.id);
  await a('score',{game:'quickfire',score:7,event:'00000000-0000-4000-8000-000000000001',source:'manual'});
  await b('passkey/register-options',{name:'ALICE',enroll:false},409);
  await a('logout',{});await a('me',undefined,401);
@@ -63,21 +63,21 @@ test('passkey registration, recovery, existing account enrollment, username frie
  const logged=await a('passkey/login',{response:assertion});assert.equal(logged.scores[0].best,7);
  await a('passkey/login',{response:assertion},400);
  const legacyId='00000000-0000-4000-8000-000000000002',legacyKey=randomBytes(32).toString('hex');
- sqlite.prepare('INSERT INTO profiles(id,name,key_hash) VALUES(?,?,?)').run(legacyId,'Bob',sha(legacyKey).toString('hex'));
- const migrated=await b('login',{key:legacyKey});assert.equal(migrated.profile.id,legacyId);
- await b('username',{username:'alice'},409);
- await b('username',{username:'Bob'});
- const second=authenticator(),reg=(await b('passkey/register-options',{enroll:true})).options;
- await b('passkey/register',{enroll:true,response:second.register(reg)});
+ sqlite.prepare('INSERT INTO profiles(id,name,key_hash) VALUES(?,?,?)').run(legacyId,'Old user',sha(legacyKey).toString('hex'));
+ await b('login',{key:legacyKey},410);await b('me',undefined,401);
+ const second=authenticator(),reg=(await b('passkey/register-options',{name:'Bob',enroll:false})).options;
+ const bob=await b('passkey/register',{enroll:false,response:second.register(reg)},201);
+ const backup=authenticator(),extra=(await b('passkey/register-options',{enroll:true})).options;
+ await b('passkey/register',{enroll:true,response:backup.register(extra)});
  await b('logout',{});await b('me',undefined,401);
  const opts=(await b('passkey/login-options',{})).options;
- assert.equal((await b('passkey/login',{response:second.login(opts)})).profile.id,legacyId);
+ assert.equal((await b('passkey/login',{response:backup.login(opts)})).profile.id,bob.profile.id);
  await a('friends',{action:'request',username:'@bOB'});
  const list=await b('friends');assert.equal(list.friends[0].username,'Alice');assert.equal(list.friends[0].status,'pending');
  await b('friends',{action:'accept',id:created.profile.id});
  assert.equal((await a('friends')).friends[0].status,'accepted');
- await a('friends',{action:'remove',id:legacyId});assert.equal((await b('friends')).friends.length,0);
+ await a('friends',{action:'remove',id:bob.profile.id});assert.equal((await b('friends')).friends.length,0);
  await a('logout',{});await a('me',undefined,401);
- assert.equal((await a('login',{key:created.recoveryKey})).profile.id,created.profile.id);
- sqlite.close();
+ await a('login',{key:legacyKey},410);
+ sqlite.exec(readFileSync('maintenance/reset-users.sql','utf8'));assert.equal(sqlite.prepare('SELECT COUNT(*) AS n FROM profiles').get().n,0);assert.equal(sqlite.prepare('SELECT COUNT(*) AS n FROM passkeys').get().n,0);assert.equal(sqlite.prepare('SELECT COUNT(*) AS n FROM scores').get().n,0);await b('me',undefined,401);sqlite.close();
 });
