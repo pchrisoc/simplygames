@@ -59,6 +59,8 @@ test('passkey registration, legacy login rejection, backup passkey enrollment, u
  await a('score',{game:'quickfire',score:7,event:'00000000-0000-4000-8000-000000000001',source:'manual'});
  await a('score',{game:'quickfire',score:999,event:'00000000-0000-4000-8000-000000000009',source:'manual'},409);
  assert.equal((await a('me')).scores[0].played,1);
+ assert.equal((await a('leaderboard?game=quickfire&period=today')).entries[0].best,7);
+ assert.equal((await a('chat')).messages.length,0,'automatic ranking must not post to chat');
  await b('passkey/register-options',{name:'ALICE',enroll:false},409);
  await a('logout',{});await a('me',undefined,401);
  let o=(await a('passkey/login-options',{})).options;
@@ -83,11 +85,15 @@ test('passkey registration, legacy login rejection, backup passkey enrollment, u
  for(const period of ['all','today','week','month']){
    const overview=await a('leaderboard-overview?period='+period);
    assert.equal(overview.personal.length,2);
-   assert.equal(overview.games.length,1);
-   assert.equal(overview.games[0].participants,2);
-   assert.equal(overview.games[0].my_rank,1);
+   assert.equal(overview.games.length,2);
+   const quick=overview.games.find(g=>g.game==='quickfire');
+   assert.equal(quick.participants,2);assert.equal(quick.my_rank,1);
+   assert.equal(overview.games.find(g=>g.game==='crowdline').participants,1);
    assert.equal(overview.players.length,2);
-   assert.ok(overview.players.every(p=>p.wins===1&&p.games===1));
+   assert.equal(overview.players.find(p=>p.name==='Alice').wins,2);
+   assert.equal(overview.players.find(p=>p.name==='Alice').games,2);
+   assert.equal(overview.players.find(p=>p.name==='Bob').wins,1);
+   assert.equal(overview.players.find(p=>p.name==='Bob').games,1);
    const ranks=await a('leaderboard?game=quickfire&period='+period);
    assert.equal(ranks.personal.best,7);assert.equal(ranks.personal.played,1);assert.equal(ranks.my_rank,1);
    const scoped=await a('leaderboard-overview?period='+period+'&games=krillion');
@@ -99,11 +105,14 @@ test('passkey registration, legacy login rejection, backup passkey enrollment, u
  assert.ok(global.messages.some(m=>m.body==='Hello back'));
  assert.deepEqual((await b('chat?room=quickfire')).messages.map(m=>m.id),global.messages.map(m=>m.id));
  assert.equal(sqlite.prepare("SELECT room FROM social_messages WHERE body='Hello all'").get().room,'general');
+ const ownMessage=global.messages.find(m=>m.body==='Hello all');assert.equal(ownMessage.mine,1);
+ await b('delete-message',{id:ownMessage.id});assert.ok((await a('chat')).messages.some(m=>m.id===ownMessage.id),'other users cannot delete messages');
+ await a('delete-message',{id:ownMessage.id});assert.ok(!(await b('chat')).messages.some(m=>m.id===ownMessage.id));
  await a('score',{game:'jinxed',score:11,event:'00000000-0000-4000-8000-000000000011',source:'manual'});
  await a('score',{game:'jinxed',score:22,event:'00000000-0000-4000-8000-000000000012',source:'manual'});
  await a('score',{game:'jinxed',score:22,event:'00000000-0000-4000-8000-000000000012',source:'manual'});
  const repeatable=await a('score-status?game=jinxed');assert.equal(repeatable.dailyLimited,false);assert.equal(repeatable.submitted,false);assert.equal(repeatable.resetAt,null);
- const jinxed=(await a('me')).scores.find(s=>s.game==='jinxed');assert.equal(jinxed.played,2);assert.equal(jinxed.best,22);
+ const jinxed=(await a('me')).scores.find(s=>s.game==='jinxed');assert.equal(jinxed.played,2);assert.equal(jinxed.best,22);assert.equal((await b('leaderboard?game=jinxed&period=today')).entries[0].best,22);
  await a('friends',{action:'request',username:'@bOB'});
  const list=await b('friends');assert.equal(list.friends[0].username,'Alice');assert.equal(list.friends[0].status,'pending');
  await b('friends',{action:'accept',id:created.profile.id});
