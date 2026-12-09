@@ -1,0 +1,80 @@
+[
+  {
+    "id": "krillocity",
+    "title": "Krillocity",
+    "description": "Race rivals to name valid answers before they do.",
+    "tags": [
+      "Daily",
+      "Multiplayer",
+      "Trivia"
+    ],
+    "icon": "🦐",
+    "color": "#305c83",
+    "mode": "link",
+    "url": "https://playdaily.org/krillocity"
+  },
+  {
+    "id": "noillirk",
+    "title": "Noillirk",
+    "description": "Guess the answers most people will give.",
+    "tags": [
+      "Daily",
+      "Multiplayer",
+      "Trivia"
+    ],
+    "icon": "🫧",
+    "color": "#6c568c",
+    "mode": "link",
+    "url": "https://playdaily.org/noillirk"
+  },
+  {
+    "id": "farflung",
+    "title": "Farflung",
+    "description": "Find unusual answers to geography prompts on a world map.",
+    "tags": [
+      "Daily",
+      "Geography"
+    ],
+    "icon": "🌍",
+    "color": "#356e67",
+    "mode": "link",
+    "url": "https://farflung.game/"
+  },
+  {
+    "id": "jinxed",
+    "title": "Jinxed",
+    "description": "Give rare answers and avoid matching your friends.",
+    "tags": [
+      "Daily",
+      "Multiplayer",
+      "Trivia"
+    ],
+    "icon": "🔮",
+    "color": "#835467",
+    "mode": "link",
+    "url": "https://jinxed.party/"
+  },
+  {
+    "id": "crowdline",
+    "title": "Crowdline",
+    "description": "Guess popular answers in a five-round practice challenge.",
+    "tags": [
+      "Daily",
+      "Trivia"
+    ],
+    "icon": "✦",
+    "color": "#776334",
+    "mode": "native"
+  },
+  {
+    "id": "quickfire",
+    "title": "Quickfire",
+    "description": "Name as many valid answers as you can in 30 seconds.",
+    "tags": [
+      "Trivia"
+    ],
+    "icon": "⚡",
+    "color": "#985e35",
+    "mode": "native"
+  }
+]
