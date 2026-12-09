@@ -17,7 +17,7 @@ function client(db){
  return async (route,body,expected=200)=>{
    const headers={'Origin':origin,'Content-Type':'application/json','Cookie':[...cookies].map(([k,v])=>k+'='+v).join('; ')};
    const request=new Request(origin+'/api/'+route,{method:body===undefined?'GET':'POST',headers,body:body===undefined?undefined:JSON.stringify(body)});
-   const response=await onRequest({request,env:{DB:db},params:{path:route.split('/')}});
+   const response=await onRequest({request,env:{DB:db},params:{path:route.split('?')[0].split('/')}});
    for(const line of response.headers.getSetCookie()){const [k,v]=line.split(';')[0].split('=');if(v)cookies.set(k,v);else cookies.delete(k)}
    const data=await response.json();
    assert.equal(response.status,expected,route+' '+JSON.stringify(data));return data;
