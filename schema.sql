@@ -1,2 +1,7 @@
 CREATE TABLE IF NOT EXISTS profiles(id TEXT PRIMARY KEY,name TEXT NOT NULL,key_hash TEXT NOT NULL UNIQUE);
 CREATE TABLE IF NOT EXISTS scores(profile_id TEXT NOT NULL REFERENCES profiles(id),game TEXT NOT NULL,best INTEGER NOT NULL,played INTEGER NOT NULL DEFAULT 0,updated TEXT NOT NULL,PRIMARY KEY(profile_id,game));
+CREATE TABLE IF NOT EXISTS score_events(profile_id TEXT NOT NULL REFERENCES profiles(id),event_id TEXT NOT NULL,game TEXT NOT NULL,score INTEGER NOT NULL,created TEXT NOT NULL,PRIMARY KEY(profile_id,event_id));
+CREATE TRIGGER IF NOT EXISTS score_event_added AFTER INSERT ON score_events BEGIN
+  INSERT INTO scores(profile_id,game,best,played,updated) VALUES(NEW.profile_id,NEW.game,NEW.score,1,NEW.created)
+  ON CONFLICT(profile_id,game) DO UPDATE SET best=MAX(best,excluded.best),played=played+1,updated=excluded.updated;
+END;
