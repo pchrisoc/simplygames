@@ -1,4 +1,4 @@
-import {dailyCycle,resetZones} from './daily.js';
+import {dailyCycle,resetZones,isDailyLimited} from './daily.js';
 import {generateRegistrationOptions,verifyRegistrationResponse,generateAuthenticationOptions,verifyAuthenticationResponse} from '@simplewebauthn/server';
 // Cloudflare Pages Function. Bind a D1 database as DB.
 const json=(data,status=200,headers={})=>new Response(JSON.stringify(data),{status,headers:{"Content-Type":"application/json; charset=utf-8","Cache-Control":"no-store",...headers}});
@@ -222,7 +222,7 @@ export async function onRequest({request,env,params}){
  if(request.method==="GET"&&route==="score-status"){
    const game=url.searchParams.get("game");if(!validRoom(game))return json({error:"Invalid game"},400);
    const cycle=dailyCycle(game),existing=await db.prepare("SELECT score,created FROM score_events WHERE profile_id=? AND game=? AND created>=? AND created<? ORDER BY created LIMIT 1").bind(p.id,game,cycle.start,cycle.next).first();
-   return json({submitted:!!existing,score:existing?.score??null,resetAt:cycle.next,zone:cycle.zone});
+   return json({dailyLimited:isDailyLimited(game),submitted:isDailyLimited(game)&&!!existing,score:existing?.score??null,resetAt:isDailyLimited(game)?cycle.next:null,zone:cycle.zone});
  }
  if(request.method==="GET"&&route==="me")return json({profile:await withUsername(db,p),...await state(db,p.id)});
  if(request.method==="POST"&&route==="score"){
@@ -231,7 +231,7 @@ export async function onRequest({request,env,params}){
    const prior=await db.prepare("SELECT game,score FROM score_events WHERE profile_id=? AND event_id=?").bind(p.id,b.event).first();
    if(prior&&(prior.game!==b.game||prior.score!==b.score))return json({error:"Score event already used"},409);
    if(!prior){
-     const results=await db.batch([db.prepare("INSERT OR IGNORE INTO score_events(profile_id,event_id,game,score,created) SELECT ?,?,?,?,? WHERE NOT EXISTS (SELECT 1 FROM score_events WHERE profile_id=? AND game=? AND created>=? AND created<?)").bind(p.id,b.event,b.game,b.score,created,p.id,b.game,cycle.start,cycle.next),db.prepare("INSERT OR IGNORE INTO score_event_sources(profile_id,event_id,source) SELECT profile_id,event_id,? FROM score_events WHERE profile_id=? AND event_id=? AND created=?").bind(source,p.id,b.event,created)]);
+     const results=await db.batch([isDailyLimited(b.game)?db.prepare("INSERT OR IGNORE INTO score_events(profile_id,event_id,game,score,created) SELECT ?,?,?,?,? WHERE NOT EXISTS (SELECT 1 FROM score_events WHERE profile_id=? AND game=? AND created>=? AND created<?)").bind(p.id,b.event,b.game,b.score,created,p.id,b.game,cycle.start,cycle.next):db.prepare("INSERT OR IGNORE INTO score_events(profile_id,event_id,game,score,created) VALUES(?,?,?,?,?)").bind(p.id,b.event,b.game,b.score,created),db.prepare("INSERT OR IGNORE INTO score_event_sources(profile_id,event_id,source) SELECT profile_id,event_id,? FROM score_events WHERE profile_id=? AND event_id=? AND created=?").bind(source,p.id,b.event,created)]);
      if(!results[0].meta.changes){const duplicate=await db.prepare("SELECT game,score FROM score_events WHERE profile_id=? AND event_id=?").bind(p.id,b.event).first();if(!duplicate||duplicate.game!==b.game||duplicate.score!==b.score)return json({error:"You already submitted a score for this daily game.",resetAt:cycle.next},409)}
    }
    return json({profile:await withUsername(db,p),...await state(db,p.id)});
