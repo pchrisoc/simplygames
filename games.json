@@ -1,5 +1,37 @@
 [
   {
+    "id": "bombparty",
+    "title": "BombParty",
+    "description": "Race to type words containing the displayed letters before time expires.",
+    "tags": [
+      "Multiplayer",
+      "Word"
+    ],
+    "url": "https://jklm.fun/",
+    "mode": "link",
+    "launchMode": "external",
+    "scorePolicy": "none",
+    "addedAt": "2026-12-09",
+    "integrationStatus": "provisional-official-link",
+    "color": "#456b80"
+  },
+  {
+    "id": "cosmillion",
+    "title": "Cosmillion",
+    "description": "Launch a rocket higher by finding rare valid answers.",
+    "tags": [
+      "Daily",
+      "Trivia"
+    ],
+    "url": "https://cosmillion.com/",
+    "mode": "link",
+    "launchMode": "external",
+    "scorePolicy": "none",
+    "addedAt": "2026-12-09",
+    "integrationStatus": "provisional-official-link",
+    "color": "#456b80"
+  },
+  {
     "id": "farflung",
     "title": "Farflung",
     "description": "Find unusual answers to geography prompts on a world map.",
@@ -26,6 +58,73 @@
     "rankedMode": "Daily Expedition",
     "scoreHelp": "Enter the total distance shown at camp, in kilometres. Use today's expedition, not practice.",
     "otherModes": "Practice and Learn Countries"
+  },
+  {
+    "id": "foodguessr",
+    "title": "FoodGuessr",
+    "description": "Identify foods and their origins in daily challenges.",
+    "tags": [
+      "Daily",
+      "Geography",
+      "Trivia"
+    ],
+    "url": "https://www.foodguessr.com/",
+    "mode": "link",
+    "launchMode": "external",
+    "scorePolicy": "none",
+    "addedAt": "2026-12-09",
+    "integrationStatus": "provisional-official-link",
+    "color": "#456b80"
+  },
+  {
+    "id": "geogrid",
+    "title": "GeoGrid",
+    "description": "Complete a geography grid with uncommon valid answers.",
+    "tags": [
+      "Daily",
+      "Geography",
+      "Trivia"
+    ],
+    "url": "https://www.geogridgame.com/",
+    "mode": "link",
+    "launchMode": "external",
+    "scorePolicy": "none",
+    "addedAt": "2026-12-09",
+    "integrationStatus": "provisional-official-link",
+    "color": "#456b80"
+  },
+  {
+    "id": "globle",
+    "title": "Globle",
+    "description": "Find the mystery country using proximity clues.",
+    "tags": [
+      "Daily",
+      "Geography"
+    ],
+    "url": "https://globle-game.com/",
+    "mode": "link",
+    "launchMode": "external",
+    "scorePolicy": "none",
+    "addedAt": "2026-12-09",
+    "integrationStatus": "provisional-official-link",
+    "color": "#456b80"
+  },
+  {
+    "id": "podium",
+    "title": "Higher/Lower · Podium",
+    "description": "Compare countries by real-world statistics, including the three-country Podium mode.",
+    "tags": [
+      "Daily",
+      "Geography",
+      "Trivia"
+    ],
+    "url": "https://higher.stoop.games/",
+    "mode": "link",
+    "launchMode": "external",
+    "scorePolicy": "none",
+    "addedAt": "2026-12-09",
+    "integrationStatus": "provisional-official-link",
+    "color": "#456b80"
   },
   {
     "id": "jinxed",
@@ -106,6 +205,23 @@
     "otherModes": "Public and private multiplayer races"
   },
   {
+    "id": "metazooa",
+    "title": "Metazooa",
+    "description": "Identify the mystery animal using its evolutionary relatives.",
+    "tags": [
+      "Daily",
+      "Science",
+      "Trivia"
+    ],
+    "url": "https://metazooa.com/",
+    "mode": "link",
+    "launchMode": "external",
+    "scorePolicy": "none",
+    "addedAt": "2026-12-09",
+    "integrationStatus": "provisional-official-link",
+    "color": "#456b80"
+  },
+  {
     "id": "noillirk",
     "title": "Noillirk",
     "description": "Guess the answers most people will give.",
@@ -131,5 +247,86 @@
     "rankedMode": "Daily Climb",
     "scoreHelp": "Enter the final altitude in metres from today's seven-prompt Daily Climb, not points or percentage standing.",
     "otherModes": "Classic, Endless and multiplayer"
+  },
+  {
+    "id": "outlier-duel",
+    "title": "Outlier Duel",
+    "description": "Find rare answers across five trivia prompts and challenge friends.",
+    "tags": [
+      "Daily",
+      "Trivia",
+      "Multiplayer"
+    ],
+    "url": "https://outlierduel.com/",
+    "mode": "link",
+    "launchMode": "external",
+    "scorePolicy": "none",
+    "addedAt": "2026-12-09",
+    "integrationStatus": "provisional-official-link",
+    "color": "#456b80"
+  },
+  {
+    "id": "palette",
+    "title": "Palette",
+    "description": "Match target colours in daily visual puzzles.",
+    "tags": [
+      "Daily",
+      "Creative"
+    ],
+    "url": "https://palette.stoop.games/",
+    "mode": "link",
+    "launchMode": "external",
+    "scorePolicy": "none",
+    "addedAt": "2026-12-09",
+    "integrationStatus": "provisional-official-link",
+    "color": "#456b80"
+  },
+  {
+    "id": "rare-five",
+    "title": "Rare Five",
+    "description": "Find uncommon valid answers in a daily trivia challenge.",
+    "tags": [
+      "Daily",
+      "Trivia"
+    ],
+    "url": "https://dailyguessgames.com/",
+    "mode": "link",
+    "launchMode": "external",
+    "scorePolicy": "none",
+    "addedAt": "2026-12-09",
+    "integrationStatus": "provisional-official-link",
+    "color": "#456b80"
+  },
+  {
+    "id": "skribbl",
+    "title": "Skribbl.io",
+    "description": "Draw and guess words with other players.",
+    "tags": [
+      "Multiplayer",
+      "Drawing"
+    ],
+    "url": "https://skribbl.io/",
+    "mode": "link",
+    "launchMode": "external",
+    "scorePolicy": "none",
+    "addedAt": "2026-12-09",
+    "integrationStatus": "provisional-official-link",
+    "color": "#456b80"
+  },
+  {
+    "id": "travle",
+    "title": "Travle",
+    "description": "Connect two countries using the fewest guesses.",
+    "tags": [
+      "Daily",
+      "Geography"
+    ],
+    "url": "https://travle.earth/",
+    "mode": "link",
+    "launchMode": "external",
+    "scorePolicy": "none",
+    "addedAt": "2026-12-09",
+    "integrationStatus": "provisional-official-link",
+    "color": "#456b80"
   }
 ]
