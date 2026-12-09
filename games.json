@@ -9,10 +9,10 @@
     ],
     "url": "https://cosmillion.com/",
     "mode": "link",
-    "launchMode": "external",
+    "launchMode": "embed",
     "scorePolicy": "daily",
     "addedAt": "2026-12-09",
-    "integrationStatus": "provisional-official-link",
+    "integrationStatus": "embed-first-pending-browser-verification",
     "color": "#456b80",
     "scoreMode": "daily-challenge",
     "resetZone": "America/New_York",
@@ -40,7 +40,7 @@
       "https://farflung.game/share.png",
       "https://farflung.game/favicon.ico"
     ],
-    "launchMode": "external",
+    "launchMode": "embed",
     "resetZone": "America/Los_Angeles",
     "scorePolicy": "daily",
     "scoreMode": "daily-challenge",
@@ -48,7 +48,8 @@
     "scoreUnit": "km",
     "rankedMode": "Daily Expedition",
     "scoreHelp": "Enter the total distance shown at camp, in kilometres. Use today's expedition, not practice.",
-    "otherModes": "Practice and Learn Countries"
+    "otherModes": "Practice and Learn Countries",
+    "integrationStatus": "embed-first-pending-browser-verification"
   },
   {
     "id": "globle",
@@ -60,10 +61,10 @@
     ],
     "url": "https://globle-game.com/",
     "mode": "link",
-    "launchMode": "external",
+    "launchMode": "embed",
     "scorePolicy": "daily",
     "addedAt": "2026-12-09",
-    "integrationStatus": "provisional-official-link",
+    "integrationStatus": "embed-first-pending-browser-verification",
     "color": "#456b80",
     "resetZone": "America/Los_Angeles",
     "scoreDirection": "lower",
@@ -97,7 +98,9 @@
     "scoreUnit": "points",
     "rankedMode": "Party / Quick Play",
     "scoreHelp": "Enter final points from a completed standard party game. Use the same pack and round count when comparing results.",
-    "otherModes": "Daily Brew and custom variants"
+    "otherModes": "Daily Brew and custom variants",
+    "launchMode": "embed",
+    "integrationStatus": "embed-first-pending-browser-verification"
   },
   {
     "id": "krillion",
@@ -110,7 +113,7 @@
     "color": "#305c83",
     "mode": "link",
     "url": "https://krillion.io/",
-    "launchMode": "external",
+    "launchMode": "embed",
     "addedAt": "2026-12-09",
     "iconCandidates": [
       "https://krillion.io/tiers/krillion.png"
@@ -121,7 +124,8 @@
     "scoreLabel": "Daily dive score",
     "rankedMode": "Daily dive",
     "scoreHelp": "Enter the final numeric score shown on today's daily dive result, not an archive or unlimited result.",
-    "otherModes": "Unlimited, Puffer Party, archives and packs"
+    "otherModes": "Unlimited, Puffer Party, archives and packs",
+    "integrationStatus": "embed-first-pending-browser-verification"
   },
   {
     "id": "krillocity",
@@ -148,7 +152,9 @@
     "scoreUnit": "m",
     "rankedMode": "Daily Race",
     "scoreHelp": "Enter the final distance in metres from today's seven-prompt Daily Race.",
-    "otherModes": "Public and private multiplayer races"
+    "otherModes": "Public and private multiplayer races",
+    "launchMode": "embed",
+    "integrationStatus": "embed-first-pending-browser-verification"
   },
   {
     "id": "noillirk",
@@ -175,7 +181,9 @@
     "scoreUnit": "m",
     "rankedMode": "Daily Climb",
     "scoreHelp": "Enter the final altitude in metres from today's seven-prompt Daily Climb, not points or percentage standing.",
-    "otherModes": "Classic, Endless and multiplayer"
+    "otherModes": "Classic, Endless and multiplayer",
+    "launchMode": "embed",
+    "integrationStatus": "embed-first-pending-browser-verification"
   },
   {
     "id": "palette",
@@ -187,10 +195,10 @@
     ],
     "url": "https://palette.stoop.games/",
     "mode": "link",
-    "launchMode": "external",
+    "launchMode": "embed",
     "scorePolicy": "daily",
     "addedAt": "2026-12-09",
-    "integrationStatus": "provisional-official-link",
+    "integrationStatus": "embed-first-pending-browser-verification",
     "color": "#456b80",
     "resetZone": "UTC",
     "scoreMax": 10000,
@@ -209,10 +217,10 @@
     ],
     "url": "https://skribbl.io/",
     "mode": "link",
-    "launchMode": "external",
+    "launchMode": "embed",
     "scorePolicy": "repeatable",
     "addedAt": "2026-12-09",
-    "integrationStatus": "provisional-official-link",
+    "integrationStatus": "embed-first-pending-browser-verification",
     "color": "#456b80",
     "scoreLabel": "Final points",
     "rankedMode": "Completed game",
@@ -228,10 +236,10 @@
     ],
     "url": "https://travle.earth/",
     "mode": "link",
-    "launchMode": "external",
+    "launchMode": "embed",
     "scorePolicy": "daily",
     "addedAt": "2026-12-09",
-    "integrationStatus": "provisional-official-link",
+    "integrationStatus": "embed-first-pending-browser-verification",
     "color": "#456b80",
     "resetZone": "UTC",
     "scoreDirection": "lower",
