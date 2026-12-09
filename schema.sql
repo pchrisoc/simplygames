@@ -11,3 +11,7 @@ CREATE INDEX IF NOT EXISTS social_room_id ON social_messages(room,id DESC);
 CREATE INDEX IF NOT EXISTS social_sender_time ON social_messages(profile_id,created);
 CREATE TABLE IF NOT EXISTS shared_bests(profile_id TEXT NOT NULL REFERENCES profiles(id),game TEXT NOT NULL,best INTEGER NOT NULL,updated TEXT NOT NULL,PRIMARY KEY(profile_id,game));
 CREATE INDEX IF NOT EXISTS shared_rank ON shared_bests(game,best DESC,updated);
+
+-- Optional provenance for new submissions; historical scores are retained unchanged.
+CREATE TABLE IF NOT EXISTS score_event_sources(profile_id TEXT NOT NULL,event_id TEXT NOT NULL,source TEXT NOT NULL CHECK(source IN ('manual','automatic','unknown')),PRIMARY KEY(profile_id,event_id),FOREIGN KEY(profile_id,event_id) REFERENCES score_events(profile_id,event_id));
+CREATE INDEX IF NOT EXISTS score_event_rank_lookup ON score_events(profile_id,game,score,created);
