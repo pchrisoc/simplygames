@@ -11,7 +11,12 @@
     "color": "#305c83",
     "mode": "link",
     "url": "https://playdaily.org/krillocity",
-    "favicon": "https://playdaily.org/favicon.ico"
+    "favicon": "https://playdaily.org/favicon.ico",
+    "iconCandidates": [
+      "https://playdaily.org/krillocity-opengraph.jpg?v=2026-12-04",
+      "https://playdaily.org/favicon.ico?favicon.3f9pv84jv4h6n.ico",
+      "https://playdaily.org/favicon.ico"
+    ]
   },
   {
     "id": "noillirk",
@@ -25,7 +30,12 @@
     "color": "#6c568c",
     "mode": "link",
     "url": "https://playdaily.org/noillirk",
-    "favicon": "https://playdaily.org/favicon.ico"
+    "favicon": "https://playdaily.org/favicon.ico",
+    "iconCandidates": [
+      "https://playdaily.org/noillirk-opengraph.jpg?v=2026-12-04",
+      "https://playdaily.org/favicon.ico?favicon.3f9pv84jv4h6n.ico",
+      "https://playdaily.org/favicon.ico"
+    ]
   },
   {
     "id": "farflung",
@@ -39,7 +49,13 @@
     "mode": "link",
     "url": "https://farflung.game/",
     "favicon": "https://farflung.game/favicon.ico",
-    "launchMode": "external"
+    "launchMode": "external",
+    "iconCandidates": [
+      "https://farflung.game/apple-touch-icon.png",
+      "https://farflung.game/assets/farflung-mark-16-VYWgBJz3.svg",
+      "https://farflung.game/share.png",
+      "https://farflung.game/favicon.ico"
+    ]
   },
   {
     "id": "jinxed",
@@ -53,7 +69,14 @@
     "color": "#835467",
     "mode": "link",
     "url": "https://jinxed.party/",
-    "favicon": "https://jinxed.party/favicon.ico"
+    "favicon": "https://jinxed.party/favicon.ico",
+    "iconCandidates": [
+      "https://jinxed.party/apple-touch-icon.png",
+      "https://jinxed.party/favicon-96.png",
+      "https://jinxed.party/favicon.svg",
+      "https://jinxed.party/og.png",
+      "https://jinxed.party/favicon.ico"
+    ]
   },
   {
     "id": "crowdline",
