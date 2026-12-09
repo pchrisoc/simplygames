@@ -20,7 +20,12 @@
     "launchMode": "external",
     "resetZone": "America/Los_Angeles",
     "scorePolicy": "daily",
-    "scoreMode": "daily-challenge"
+    "scoreMode": "daily-challenge",
+    "scoreLabel": "Final distance (km)",
+    "scoreUnit": "km",
+    "rankedMode": "Daily Expedition",
+    "scoreHelp": "Enter the total distance shown at camp, in kilometres. Use today's expedition, not practice.",
+    "otherModes": "Practice and Learn Countries"
   },
   {
     "id": "jinxed",
@@ -42,7 +47,12 @@
       "https://jinxed.party/favicon.ico"
     ],
     "scorePolicy": "repeatable",
-    "scoreMode": "party"
+    "scoreMode": "party",
+    "scoreLabel": "Final points",
+    "scoreUnit": "points",
+    "rankedMode": "Party / Quick Play",
+    "scoreHelp": "Enter final points from a completed standard party game. Use the same pack and round count when comparing results.",
+    "otherModes": "Daily Brew and custom variants"
   },
   {
     "id": "krillion",
@@ -62,7 +72,11 @@
     ],
     "resetZone": "America/New_York",
     "scorePolicy": "daily",
-    "scoreMode": "daily-challenge"
+    "scoreMode": "daily-challenge",
+    "scoreLabel": "Daily dive score",
+    "rankedMode": "Daily dive",
+    "scoreHelp": "Enter the final numeric score shown on today's daily dive result, not an archive or unlimited result.",
+    "otherModes": "Unlimited, Puffer Party, archives and packs"
   },
   {
     "id": "krillocity",
@@ -84,7 +98,12 @@
     ],
     "resetZone": "UTC",
     "scorePolicy": "daily",
-    "scoreMode": "daily-challenge"
+    "scoreMode": "daily-challenge",
+    "scoreLabel": "Final distance (m)",
+    "scoreUnit": "m",
+    "rankedMode": "Daily Race",
+    "scoreHelp": "Enter the final distance in metres from today's seven-prompt Daily Race.",
+    "otherModes": "Public and private multiplayer races"
   },
   {
     "id": "noillirk",
@@ -106,6 +125,11 @@
     ],
     "resetZone": "UTC",
     "scorePolicy": "daily",
-    "scoreMode": "daily-challenge"
+    "scoreMode": "daily-challenge",
+    "scoreLabel": "Final altitude (m)",
+    "scoreUnit": "m",
+    "rankedMode": "Daily Climb",
+    "scoreHelp": "Enter the final altitude in metres from today's seven-prompt Daily Climb, not points or percentage standing.",
+    "otherModes": "Classic, Endless and multiplayer"
   }
 ]
