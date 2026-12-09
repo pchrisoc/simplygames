@@ -55,7 +55,7 @@
       "https://farflung.game/share.png",
       "https://farflung.game/favicon.ico"
     ],
-    "fallbackTarget": "_self"
+    "launchMode": "same-tab"
   },
   {
     "id": "jinxed",
