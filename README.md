@@ -8,6 +8,9 @@ The catalog is in `games.json`. Native games run directly on the arcade. Officia
 ## Persistent profiles
 Create a profile, securely save its random sign-in key, and sign in with that key on another device. The browser gets a Secure, HttpOnly, SameSite=Lax 30-day cookie. The server stores only a hash of the sign-in key. Native scores sync automatically when signed in; external scores can be entered manually. Pending signed-in scores are kept locally and retried when online or on the next sign-in. Unique event IDs prevent retry duplicates. Scores are personal records, not cheat-proof competitive leaderboards. Guest scores and favorites are local to the browser; guest records are not automatically imported into a profile. Losing the sign-in key can mean losing access to the profile.
 
+## Community
+Signed-in players can use general and per-game chat, explicitly publish a personal best, delete their own messages and remove shared scores. Leaderboards show higher scores first with all-time, today and seven-UTC-date filters; external and native scores are self/client-reported, not verified competitive scores. Sharing makes the display name and score visible to other signed-in users. Period rankings use recorded score events for opted-in games. Chat polls every five seconds while open and visible; basic per-profile rate limiting is enforced. Reapply the idempotent schema to existing D1 deployments before deploying this feature. Public-launch moderation, reporting, account creation abuse protection and server-authoritative scoring are still needed.
+
 ## Deploy on Cloudflare Pages
 1. In Cloudflare Workers & Pages, create a Pages project named `simplygames`, connect the GitHub repo `pchrisoc/simplygames` and choose branch `main`.
 2. Framework preset: None. Build command: `mkdir -p dist && cp index.html games.json dist/`. Output directory: `dist`. Keep the repository root as the root directory so Pages detects `functions/`.
