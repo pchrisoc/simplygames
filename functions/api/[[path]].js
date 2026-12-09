@@ -29,8 +29,8 @@ export async function onRequest({request,env,params}){
  const p=await profile(db,getKey(request));if(!p)return json({error:"Not signed in"},401);
  if(request.method==="GET"&&route==="me")return json({profile:p,...await state(db,p.id)});
  if(request.method==="POST"&&route==="score"){
-   const b=await request.json();if(typeof b.game!=="string"||!/^[a-z0-9-]{1,50}$/.test(b.game)||!Number.isSafeInteger(b.score)||b.score<0||b.score>100000000)return json({error:"Invalid score"},400);
-   await db.prepare("INSERT INTO scores(profile_id,game,best,played,updated) VALUES(?,?,?,1,?) ON CONFLICT(profile_id,game) DO UPDATE SET best=MAX(best,excluded.best),played=played+1,updated=excluded.updated").bind(p.id,b.game,b.score,new Date().toISOString()).run();
+   const b=await request.json();if(typeof b.game!=="string"||!/^[a-z0-9-]{1,50}$/.test(b.game)||typeof b.event!=="string"||!/^[0-9a-f-]{36}$/.test(b.event)||!Number.isSafeInteger(b.score)||b.score<0||b.score>100000000)return json({error:"Invalid score"},400);
+   await db.prepare("INSERT OR IGNORE INTO score_events(profile_id,event_id,game,score,created) VALUES(?,?,?,?,?)").bind(p.id,b.event,b.game,b.score,new Date().toISOString()).run();
    return json({profile:p,...await state(db,p.id)});
  }
  return json({error:"Not found"},404);
