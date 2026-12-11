@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {dailyCycle,isDailyLimited} from '../functions/api/daily.js';
+import {dailyCycle,isDailyLimited,unrankedGames} from '../functions/api/daily.js';
 test('daily boundaries match each configured game, including daylight saving',()=>{
  const t=Date.parse('2026-12-09T02:00:00Z');
  assert.equal(dailyCycle('krillocity',t).start,'2026-12-09T00:00:00.000Z');
@@ -14,4 +14,8 @@ test('daily boundaries match each configured game, including daylight saving',()
  assert.equal(Date.parse(spring.next)-Date.parse(spring.start),23*3600000);
  const fall=dailyCycle('farflung',Date.parse('2026-11-01T16:00:00Z'));
  assert.equal(Date.parse(fall.next)-Date.parse(fall.start),25*3600000);
+});
+
+test('SimplySeals is play-only without ranked scoring',()=>{
+ assert.equal(unrankedGames.has('simplyseals'),true);
 });

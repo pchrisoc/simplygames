@@ -25,7 +25,7 @@
 
 Current implementation uses `scorePolicy` and `scoreMode` in `games.json`, `resetZone` for midnight-based daily titles, and server policy in `functions/api/daily.js`. Update the server and catalog together and test both. The current server defaults unknown IDs to daily; **never publish a new game without explicitly reviewing and configuring its policy**. Do not treat the fallback as a verified policy. Non-midnight, rolling, weekly, multiple separately ranked modes, decimal, lower-is-better or nonnumeric scores need explicit support before enabling comparable ranked score entry. The existing numeric ranking uses higher-is-better, and manual results are unverified. Do not invent a points conversion.
 
-### Current scoring register (2026-12-09)
+### Current scoring register (updated 2026-12-10)
 
 | Game | SimplyGames tracked mode | Policy / current implementation | Evidence and outstanding questions |
 |---|---|---|---|
@@ -34,6 +34,7 @@ Current implementation uses `scorePolicy` and `scoreMode` in `games.json`, `rese
 | Krillion | Daily dive | Daily; Eastern midnight configured | https://krillion.io/ and https://krillion.io/faq — also offers Unlimited, archives, packs, and Puffer Party. Those are not the daily dive. Confirm exact reset and scoring unit; do not restrict publisher replayable modes. |
 | Krillocity | Daily solo race | Daily; midnight UTC | https://playdaily.org/resources/stories/krillocity-daily-race and https://playdaily.org/resources/stories/krillocity-leaderboard-points-crown — daily is one attempt, multiplayer races repeat and use a separate ranking system. |
 | Noillirk | Daily climb | Daily; UTC midnight configured | https://playdaily.org/resources/stories/noillirk-daily-climb and https://playdaily.org/resources/stories/noillirk-multiplayer-guide — multiplayer is a separate repeatable mode. Verify exact daily reset and score semantics before changing. |
+| SimplySeals | Lucky flipper / collection | Play-only (`scorePolicy: none`); no submission, reset or ranking | Official owner source https://github.com/pchrisoc/simplyseals; `CNAME` establishes https://nadiaray.com/; README and `index.html` describe repeatable seal collection, mobile CSS and Wikimedia media credits. Live site, iframe behavior, current ads and artwork render unverified; external launch. |
 
 The current app stores one score stream per catalog ID. Mixed-mode games above are explicitly scoped to the tracked mode, not a claim that other modes are limited. Separate mode-aware ranking, configuration-specific comparison, and an optional Daily Brew stream are not implemented. If adding such a stream, design distinct mode IDs and storage/ranking support; do not mix records, rename old IDs, or delete historical scores. Existing manual submissions cannot reliably be classified retroactively.
 
@@ -93,6 +94,7 @@ The owner explicitly requested these official links while full verification is p
 | Rare Five | https://dailyguessgames.com/about | Play-only pending precise scoring and reset verification |
 | Higher/Lower · Podium | https://higher.stoop.games/ | Play-only; Podium is a mode of Higher/Lower, not a separate publisher title |
 | Palette | https://palette.stoop.games/ and https://stoop.games/ | Play-only pending exact daily score contract |
+| SimplySeals | https://github.com/pchrisoc/simplyseals and https://nadiaray.com/ | Play-only; repeatable collection, no comparable ranked score; external pending live/browser/artwork checks |
 
 Review each provisional entry for permitted iframe integration, official artwork rendering, ad behavior, mobile usability and safe score contracts before promoting it. Entries with scorePolicy none must not offer score submission, rank previews, or score sharing. Add server validation when enabling ranking. Existing catalog entries remain unchanged. Prioritize these checks before adding more titles; discover related daily trivia, geography, estimation, visual memory, and multiplayer games continuously, not generic filler. Do not re-add removed titles.
 
