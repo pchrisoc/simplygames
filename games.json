@@ -227,8 +227,8 @@
     "addedAt": "2026-12-10",
     "integrationStatus": "external-pending-live-browser-verification",
     "color": "#305369",
-    "artworkStyle": "local",
-    "embedNote": "Official GitHub Pages source verified; no live framing or mobile browser verification. Open official site in new tab."
+    "embedNote": "Official GitHub Pages source verified; no live framing or mobile browser verification. Open official site in new tab.",
+    "favicon": "https://nadiaray.com/favicon.ico"
   },
   {
     "id": "skribbl",
