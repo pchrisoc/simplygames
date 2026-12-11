@@ -252,5 +252,24 @@
     "rankedMode": "Daily Travle",
     "scoreHelp": "Enter the number of extra guesses shown in the completed daily result (+0 is best). Do not enter failed attempts.",
     "embedNote": "User reports a domain-not-recognized warning inside the iframe."
+  },
+  {
+    "id": "simplyseals",
+    "title": "SimplySeals",
+    "description": "Collect real seals in a cozy pixel-art sanctuary with a lucky flipper.",
+    "tags": [
+      "Casual",
+      "Collection"
+    ],
+    "url": "https://nadiaray.com/",
+    "mode": "link",
+    "launchMode": "external",
+    "scorePolicy": "none",
+    "scoreMode": "play-only",
+    "addedAt": "2026-12-10",
+    "integrationStatus": "external-pending-live-browser-verification",
+    "color": "#305369",
+    "artworkStyle": "local",
+    "embedNote": "Official GitHub Pages source verified; no live framing or mobile browser verification. Open official site in new tab."
   }
 ]
