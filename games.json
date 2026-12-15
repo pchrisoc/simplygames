@@ -20,7 +20,13 @@
     "scoreLabel": "Final points (0–700)",
     "scoreHelp": "Enter today's seven-prompt Daily Launch total, not Unlimited or archive results.",
     "scoreMax": 700,
-    "scoreUnit": "points"
+    "scoreUnit": "points",
+    "iconCandidates": [
+      "https://cosmillion.com/apple-icon.png?apple-icon.2cze91ic1p_ja.png",
+      "https://cosmillion.com/icon.png?icon.3h3_7bg21p98k.png",
+      "https://cosmillion.com/opengraph-image?aa1f190b8d4322a9",
+      "https://cosmillion.com/favicon.ico"
+    ]
   },
   {
     "id": "farflung",
@@ -72,7 +78,14 @@
     "scoreMin": 1,
     "scoreLabel": "Guesses",
     "rankedMode": "Daily country",
-    "scoreHelp": "Enter guesses from a solved daily country. Pacific midnight is the SimplyGames reporting convention."
+    "scoreHelp": "Enter guesses from a solved daily country. Pacific midnight is the SimplyGames reporting convention.",
+    "iconCandidates": [
+      "https://globle-game.com/apple-touch-icon.png",
+      "https://globle-game.com/favicon-32x32.png",
+      "https://globle-game.com/favicon-16x16.png",
+      "https://globle-game.com/favicon.ico",
+      "https://globle-game.com/globle-preview.png"
+    ]
   },
   {
     "id": "jinxed",
@@ -119,7 +132,10 @@
     "launchMode": "external",
     "addedAt": "2026-12-09",
     "iconCandidates": [
-      "https://krillion.io/tiers/krillion.png"
+      "https://krillion.io/apple-icon.png?apple-icon.24b26y9qhjk-g.png?dpl=dpl_oQFbWFP2hn5bXsmn6wtuReaCBD8e",
+      "https://krillion.io/icon.png?icon.10narxa3_gvth.png?dpl=dpl_oQFbWFP2hn5bXsmn6wtuReaCBD8e",
+      "https://krillion.io/og.png",
+      "https://krillion.io/favicon.ico"
     ],
     "resetZone": "America/New_York",
     "scorePolicy": "daily",
@@ -145,7 +161,7 @@
     "url": "https://playdaily.org/krillocity",
     "favicon": "https://playdaily.org/favicon.ico",
     "iconCandidates": [
-      "https://playdaily.org/krillocity-opengraph.jpg?v=2026-12-04",
+      "https://playdaily.org/krillocity-opengraph.jpg?v=2026-12-09",
       "https://playdaily.org/favicon.ico?favicon.3f9pv84jv4h6n.ico",
       "https://playdaily.org/favicon.ico"
     ],
@@ -209,7 +225,15 @@
     "scoreLabel": "Classic score (0–10,000)",
     "rankedMode": "Classic RGB",
     "scoreHelp": "Enter the final score from today's Classic RGB challenge, not Delta-E or another mode.",
-    "artworkStyle": "local"
+    "artworkStyle": "local",
+    "iconCandidates": [
+      "https://stoop.games/icon/512?a36f2db394ac6a18",
+      "https://stoop.games/apple-icon?913048439df21e63",
+      "https://stoop.games/favicon.ico?favicon.3fpu2ql9ns1a0.ico",
+      "https://stoop.games/icon/192?a36f2db394ac6a18",
+      "https://stoop.games/palette/opengraph-image",
+      "https://stoop.games/favicon.ico"
+    ]
   },
   {
     "id": "simplyseals",
@@ -228,7 +252,10 @@
     "integrationStatus": "external-pending-live-browser-verification",
     "color": "#305369",
     "embedNote": "Official GitHub Pages source verified; no live framing or mobile browser verification. Open official site in new tab.",
-    "favicon": "https://nadiaray.com/favicon.ico"
+    "favicon": "https://nadiaray.com/favicon.ico",
+    "iconCandidates": [
+      "https://nadiaray.com/favicon.ico"
+    ]
   },
   {
     "id": "skribbl",
@@ -247,7 +274,12 @@
     "color": "#456b80",
     "scoreLabel": "Final points",
     "rankedMode": "Completed game",
-    "scoreHelp": "Enter your final points. Room settings and player counts affect comparability."
+    "scoreHelp": "Enter your final points. Room settings and player counts affect comparability.",
+    "iconCandidates": [
+      "https://skribbl.io/favicon.png",
+      "https://skribbl.io/img/thumbnail.png",
+      "https://skribbl.io/favicon.ico"
+    ]
   },
   {
     "id": "travle",
@@ -270,6 +302,13 @@
     "scoreLabel": "Extra guesses",
     "rankedMode": "Daily Travle",
     "scoreHelp": "Enter the number of extra guesses shown in the completed daily result (+0 is best). Do not enter failed attempts.",
-    "embedNote": "User reports a domain-not-recognized warning inside the iframe."
+    "embedNote": "User reports a domain-not-recognized warning inside the iframe.",
+    "iconCandidates": [
+      "https://travle.earth/icons/apple-touch-icon-180x180.png",
+      "https://travle.earth/icons/compass-regular.svg",
+      "https://travle.earth/icons/favicon.ico",
+      "https://travle.earth/images/previews/countries_preview.png",
+      "https://travle.earth/favicon.ico"
+    ]
   }
 ]
