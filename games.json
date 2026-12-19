@@ -132,6 +132,7 @@
     "launchMode": "external",
     "addedAt": "2026-12-09",
     "iconCandidates": [
+      "https://krillion.io/tiers/krillion.png",
       "https://krillion.io/apple-icon.png?apple-icon.24b26y9qhjk-g.png?dpl=dpl_oQFbWFP2hn5bXsmn6wtuReaCBD8e",
       "https://krillion.io/icon.png?icon.10narxa3_gvth.png?dpl=dpl_oQFbWFP2hn5bXsmn6wtuReaCBD8e",
       "https://krillion.io/og.png",
@@ -191,7 +192,7 @@
     "scorePolicy": "none",
     "scoreMode": "play-only",
     "addedAt": "2026-12-18",
-    "integrationStatus": "external-pending-mobile-artwork-review",
+    "integrationStatus": "external-preview-verified-pending-mobile-review",
     "color": "#55774c",
     "embedNote": "Opens the publisher's website; ads and publisher login remain intact. Ranked scoring is disabled until the daily challenge's two-hour completion grace period can be represented.",
     "iconCandidates": [
