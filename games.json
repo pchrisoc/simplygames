@@ -177,6 +177,29 @@
     "integrationStatus": "embed-first-pending-browser-verification"
   },
   {
+    "id": "minellion",
+    "title": "Minellion",
+    "description": "Dig deeper by naming uncommon Minecraft trivia answers.",
+    "tags": [
+      "Daily",
+      "Multiplayer",
+      "Trivia"
+    ],
+    "url": "https://minellion.io/",
+    "mode": "link",
+    "launchMode": "external",
+    "scorePolicy": "none",
+    "scoreMode": "play-only",
+    "addedAt": "2026-12-18",
+    "integrationStatus": "external-pending-mobile-artwork-review",
+    "color": "#55774c",
+    "embedNote": "Opens the publisher's website; ads and publisher login remain intact. Ranked scoring is disabled until the daily challenge's two-hour completion grace period can be represented.",
+    "iconCandidates": [
+      "https://minellion.io/apple-touch-icon.png",
+      "https://minellion.io/favicon.svg"
+    ]
+  },
+  {
     "id": "noillirk",
     "title": "Noillirk",
     "description": "Guess the answers most people will give.",

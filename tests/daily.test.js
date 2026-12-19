@@ -1,5 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
 import {dailyCycle,isDailyLimited,unrankedGames} from '../functions/api/daily.js';
 test('daily boundaries match each configured game, including daylight saving',()=>{
  const t=Date.parse('2026-12-09T02:00:00Z');
@@ -18,4 +19,21 @@ test('daily boundaries match each configured game, including daylight saving',()
 
 test('SimplySeals is play-only without ranked scoring',()=>{
  assert.equal(unrankedGames.has('simplyseals'),true);
+});
+
+// New catalog entries must opt into the same score policy in the UI and API.
+test('active catalog score policies agree with server policy',()=>{
+ const games=JSON.parse(readFileSync('games.json','utf8'));
+ for(const g of games){
+   assert.ok(['none','daily','repeatable'].includes(g.scorePolicy),g.id);
+   assert.equal(unrankedGames.has(g.id),g.scorePolicy==='none',g.id);
+   if(g.scorePolicy!=='none')assert.equal(isDailyLimited(g.id),g.scorePolicy==='daily',g.id);
+ }
+ const game=games.find(g=>g.id==='minellion');
+ assert.ok(game);
+ assert.equal(game.url,'https://minellion.io/');
+ assert.equal(game.launchMode,'external');
+ assert.equal(game.scorePolicy,'none');
+ assert.equal(game.scoreMode,'play-only');
+ assert.equal(game.rankedMode,undefined);
 });
