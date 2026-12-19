@@ -54,6 +54,12 @@ test('passkey registration, legacy login rejection, backup passkey enrollment, u
  const {options}=await a('passkey/register-options',{name:'Alice',enroll:false});
  const created=await a('passkey/register',{enroll:false,response:auth.register(options)},201);
  assert.equal(created.profile.username,'Alice');assert.equal('recoveryKey' in created,false);assert.equal((await a('me')).profile.id,created.profile.id);
+ // A play-only publisher integration rejects direct score submissions as well as hiding the UI.
+ const unranked=await a('score-status?game=minellion',undefined,400);
+ assert.match(unranked.error,/not configured/);
+ const denied=await a('score',{game:'minellion',score:42,event:'00000000-0000-4000-8000-000000000077',source:'manual'},400);
+ assert.match(denied.error,/not configured/);
+ assert.ok(!(await a('me')).scores.some(s=>s.game==='minellion'));
  await a('score',{game:'quickfire',score:7,event:'00000000-0000-4000-8000-000000000001',source:'manual'});
  const daily=await a('score-status?game=quickfire');assert.equal(daily.submitted,true);assert.equal(daily.score,7);assert.ok(Date.parse(daily.resetAt)>Date.now());
  await a('score',{game:'quickfire',score:7,event:'00000000-0000-4000-8000-000000000001',source:'manual'});
