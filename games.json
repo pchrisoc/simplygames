@@ -291,19 +291,17 @@
     ],
     "url": "https://skribbl.io/",
     "mode": "link",
-    "launchMode": "embed",
-    "scorePolicy": "repeatable",
+    "launchMode": "external",
+    "scorePolicy": "none",
     "addedAt": "2026-12-09",
-    "integrationStatus": "embed-first-pending-browser-verification",
+    "integrationStatus": "external-pending-browser-verification",
     "color": "#456b80",
-    "scoreLabel": "Final points",
-    "rankedMode": "Completed game",
-    "scoreHelp": "Enter your final points. Room settings and player counts affect comparability.",
     "iconCandidates": [
       "https://skribbl.io/favicon.png",
       "https://skribbl.io/img/thumbnail.png",
       "https://skribbl.io/favicon.ico"
-    ]
+    ],
+    "scoreMode": "play-only"
   },
   {
     "id": "travle",

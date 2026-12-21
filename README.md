@@ -17,6 +17,8 @@ SimplyGames is passkey-only at **https://games.simplyhost.org**. Create an accou
 
 **One-time clean start:** After deploying the passkey-only version and applying the full schema, manually execute `maintenance/reset-users.sql` against the **simplygames** D1 database. This permanently removes all existing profiles, passkeys, sessions, personal scores, chat, leaderboards, friendships and user-submitted suggestions from the active database. It does not alter the game catalog, GitHub issues, or other databases. Do not automate this reset or run it on subsequent deployments. Afterward users must create new accounts; delete obsolete passkeys from their own password manager if needed. Existing browser-local guest data and favorites are not cleared by a database reset.
 
+Skribbl.io is play-only and opens externally: configurable room settings prevent comparable ranked scores. Existing records are retained.
+
 Signed-in score submissions require an online connection; external scores can be entered manually. Daily challenge scores are limited to one submission per verified reset cycle, enforced atomically by the database; repeatable games such as Jinxed allow multiple completed sessions. Identical event retries are idempotent. The Today leaderboard follows the configured challenge reset or the reporting day for repeatable games. See [GAME_INTEGRATION.md](GAME_INTEGRATION.md) for the mandatory scoring register, verification requirements, limitations, and contributor checklist. Guest scoring limits are browser-local. Scores are personal records, not cheat-proof competitive leaderboards. Guest scores and favorites are local to the browser; guest records are not automatically imported into a profile.
 
 ## Community
