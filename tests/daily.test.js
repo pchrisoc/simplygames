@@ -37,3 +37,12 @@ test('active catalog score policies agree with server policy',()=>{
  assert.equal(game.scoreMode,'play-only');
  assert.equal(game.rankedMode,undefined);
 });
+
+test('Skribbl room scores remain unranked',()=>{
+ const game=JSON.parse(readFileSync('games.json','utf8')).find(g=>g.id==='skribbl');
+ assert.equal(game.scorePolicy,'none');
+ assert.equal(game.scoreMode,'play-only');
+ assert.equal(game.launchMode,'external');
+ assert.equal(game.rankedMode,undefined);
+ assert.ok(unrankedGames.has('skribbl'));
+});

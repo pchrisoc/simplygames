@@ -60,6 +60,9 @@ test('passkey registration, legacy login rejection, backup passkey enrollment, u
  const denied=await a('score',{game:'minellion',score:42,event:'00000000-0000-4000-8000-000000000077',source:'manual'},400);
  assert.match(denied.error,/not configured/);
  assert.ok(!(await a('me')).scores.some(s=>s.game==='minellion'));
+ await a('score-status?game=skribbl',undefined,400);
+ await a('score',{game:'skribbl',score:42,event:'00000000-0000-4000-8000-000000000078',source:'manual'},400);
+ assert.ok(!(await a('me')).scores.some(s=>s.game==='skribbl'));
  await a('score',{game:'quickfire',score:7,event:'00000000-0000-4000-8000-000000000001',source:'manual'});
  const daily=await a('score-status?game=quickfire');assert.equal(daily.submitted,true);assert.equal(daily.score,7);assert.ok(Date.parse(daily.resetAt)>Date.now());
  await a('score',{game:'quickfire',score:7,event:'00000000-0000-4000-8000-000000000001',source:'manual'});
