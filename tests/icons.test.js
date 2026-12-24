@@ -18,3 +18,8 @@ test('icon discovery reads catalog dynamically and uses official fallback even w
    assert.equal((await resolve('unknown')).status,404);assert.deepEqual(fetched,['https://krillion.io/','https://example.com/play']);
  }finally{globalThis.fetch=realFetch}
 });
+
+test('scheduled discovery preserves curated artwork before newly discovered candidates',()=>{
+ const script=readFileSync('scripts/discover-icons.py','utf8');
+ assert.ok(script.includes('game.get("iconCandidates", []) + ordered + urls(["/favicon.ico"])'));
+});
