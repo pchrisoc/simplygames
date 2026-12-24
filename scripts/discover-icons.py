@@ -38,7 +38,7 @@ for game in games:
         art = urls(parser.images)
         specific = [u for u in icons if game["id"] in u.lower()]
         ordered = specific + art + icons if urlparse(url).hostname == "playdaily.org" else icons + art
-        candidates = list(dict.fromkeys(ordered + urls(["/favicon.ico"])))
+        candidates = list(dict.fromkeys(game.get("iconCandidates", []) + ordered + urls(["/favicon.ico"])))
         if candidates != game.get("iconCandidates"):
             game["iconCandidates"] = candidates
             changed = True
